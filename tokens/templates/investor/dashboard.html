@@ -1,0 +1,462 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Панель инвестора · {{ investor.name }}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #020612;
+      --panel: #0c122f;
+      --panel-soft: #151c46;
+      --text: #f5f8ff;
+      --muted: rgba(255,255,255,0.68);
+      --accent: #6c63ff;
+      --accent-alt: #4ce0b3;
+      --danger: #dc2626;
+      --line: rgba(255,255,255,0.14);
+      --main-shadow: 0 30px 45px rgba(2,6,18,0.65);
+    }
+    body[data-theme="light"] {
+      --bg: #eef2ff;
+      --panel: #ffffff;
+      --panel-soft: #f5f7ff;
+      --text: #0f172a;
+      --muted: rgba(15,23,42,0.64);
+      --accent: #2563eb;
+      --accent-alt: #0ea5e9;
+      --danger: #dc2626;
+      --line: rgba(15,23,42,0.16);
+      --main-shadow: 0 16px 34px rgba(15,23,42,0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 15% 20%, rgba(108,99,255,.25), transparent 45%),
+                  radial-gradient(circle at 80% 0, rgba(76,224,179,.2), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 32px clamp(16px,5vw,64px) 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    header h1 { margin: 0; font-size: clamp(28px,4vw,44px); }
+    header .meta { color: var(--muted); }
+    .stats-grid {
+      margin: 24px clamp(16px,5vw,64px);
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+      gap: 16px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 20px;
+      border: 1px solid var(--line);
+    }
+    .stat-card h3 {
+      margin: 0 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .stat-value { font-size: 30px; font-weight: 600; }
+    .panel {
+      margin: 0 clamp(16px,5vw,64px) 60px;
+      background: var(--panel);
+      border-radius: 30px;
+      padding: 30px;
+      border: 1px solid var(--line);
+      box-shadow: var(--main-shadow);
+    }
+    .tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .tab-button {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(127,127,127,0.12);
+      color: var(--muted);
+      padding: 10px 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .tab-button.active {
+      background: linear-gradient(120deg, var(--accent), var(--accent-alt));
+      color: #fff;
+      border-color: transparent;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead th {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    tbody td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .primary-btn,
+    .secondary-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 10px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn {
+      background: linear-gradient(120deg, var(--accent), var(--accent-alt));
+      color: white;
+    }
+    .secondary-btn {
+      background: rgba(127,127,127,0.16);
+      color: var(--text);
+    }
+    .contact-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(127,127,127,0.10);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .contact-chip a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .filters input,
+    .filters select {
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(127,127,127,0.08);
+      color: var(--text);
+      padding: 10px 14px;
+      min-width: 180px;
+    }
+    .info-card {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .labels-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .form-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .form-grid input,
+    .form-grid select,
+    .form-grid textarea {
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(127,127,127,0.08);
+      color: var(--text);
+      font-size: 14px;
+      padding: 10px;
+    }
+    body[data-theme="dark"] select option { background: #0f172a; color: #f8fafc; }
+    body[data-theme="light"] select option { background: #ffffff; color: #0f172a; }
+    .message { margin-top: 6px; min-height: 18px; font-size: 13px; }
+    #roiChart {
+      width: 100%;
+      min-height: 260px;
+    }
+    @media (max-width:1200px) {
+      .panel { margin: 0 clamp(16px,4vw,40px) 40px; padding: 24px; }
+    }
+    @media (max-width:900px) {
+      header { padding: 20px 16px 0; }
+      .stats-grid { margin: 16px; }
+      .tab-button { padding: 8px 14px; font-size: 13px; }
+      thead th, tbody td { padding: 8px 6px; font-size: 13px; }
+    }
+    @media (max-width:640px) {
+      .panel { margin: 0 10px 24px; padding: 14px; border-radius: 18px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .filters { flex-direction: column; }
+      .filters input, .filters select, .primary-btn, .secondary-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <header>
+    <div>
+      <p class="meta">Панель инвестора</p>
+      <h1>{{ investor.name }}</h1>
+    </div>
+    <div class="meta">Баланс: <strong id="stat-cash">{{ investor.cash_balance }}</strong> ₽</div>
+    <div class="contact-chip">
+      <span>Почта эмитента:</span>
+      <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+    </div>
+    <button class="secondary-btn" id="investor-logout">Выйти</button>
+  </header>
+
+  <section class="stats-grid">
+    <article class="stat-card"><h3>Стоимость портфеля</h3><p class="stat-value" id="stat-portfolio">0 ₽</p></article>
+    <article class="stat-card"><h3>Токенов в портфеле</h3><p class="stat-value" id="stat-total-tokens">0</p></article>
+    <article class="stat-card"><h3>Ср. цена входа</h3><p class="stat-value" id="stat-avg-price">0 ₽</p></article>
+    <article class="stat-card"><h3>Доход (ROI)</h3><p class="stat-value" id="stat-roi">0 %</p></article>
+  </section>
+
+  <main class="panel">
+    <div class="tab-buttons">
+      <button class="tab-button active" data-tab="portfolio">Портфель</button>
+      <button class="tab-button" data-tab="buy">Покупка</button>
+      <button class="tab-button" data-tab="payouts">Выплаты</button>
+      <button class="tab-button" data-tab="roi">ROI</button>
+      <button class="tab-button" data-tab="history">История</button>
+      <button class="tab-button" data-tab="settings">Настройки</button>
+    </div>
+
+    <section class="tab-panel active" data-tab-panel="portfolio">
+      <div class="section-title">
+        <h3>Текущие позиции</h3>
+        <div class="pill" id="portfolio-status">Загружаем...</div>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr><th>Токен</th><th>Количество</th><th>Инвестировано</th><th>Цена входа</th><th></th></tr>
+          </thead>
+          <tbody id="portfolio-body">
+            <tr><td colspan="5">Данные загружаются...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="message" id="portfolio-message"></div>
+    </section>
+
+
+    <section class="tab-panel" data-tab-panel="buy">
+      <div class="section-title"><h3>Выберите лейбл</h3></div>
+      <div class="filters">
+        <input type="search" id="label-search" placeholder="Поиск по названию">
+        <select id="label-sort">
+          <option value="name">По алфавиту</option>
+          <option value="popularity">По популярности</option>
+          <option value="profitability">По доходности</option>
+        </select>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr><th>Лейбл</th><th>Популярность</th><th>Доходность</th><th>Баланс</th><th></th></tr>
+          </thead>
+          <tbody id="label-list-body">
+            <tr><td colspan="5">Загрузка списка...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="message" id="labels-message"></div>
+
+      <div class="section-title"><h3>Отправить заявку</h3></div>
+      <div class="info-card labels-actions">
+        <strong>Выбранный лейбл:</strong>
+        <span id="selected-label">Не выбран</span>
+        <strong>Токен лейбла:</strong>
+        <span id="selected-label-token">Не назначен</span>
+        <button type="button" class="secondary-btn" id="labels-refresh">Обновить</button>
+      </div>
+      <form id="investor-buy-form" class="form-grid">
+        <input type="hidden" name="label_id" required>
+        <label>Токен
+          <input type="text" id="investor-token-name" readonly>
+        </label>
+        <label>Количество токенов
+          <input type="number" name="quantity" min="0" step="0.0001" required>
+        </label>
+        <label>Цена, ₽
+          <input type="number" name="price" min="0" step="0.0001" required>
+        </label>
+        <label>Сумма инвестиций, ₽
+          <input type="number" name="investment_amount" min="0" step="0.01">
+        </label>
+        <label>Срок (дней)
+          <input type="number" name="investment_term_days" min="1" step="1">
+        </label>
+        <label class="wide">Комментарий
+          <textarea name="comment" rows="2" placeholder="Желаемая стратегия, дополнительные условия"></textarea>
+        </label>
+        <button class="primary-btn" type="submit">Отправить запрос</button>
+      </form>
+      <div class="message" id="buy-message"></div>
+
+      <div class="section-title">
+        <h3>Мои заявки</h3>
+        <div class="pill" id="investor-requests-pill">—</div>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr><th>Лейбл</th><th>Токен</th><th>Количество</th><th>Цена</th><th>Статус</th><th></th></tr>
+          </thead>
+          <tbody id="investor-requests-table">
+            <tr><td colspan="6">Заявок пока нет.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="message" id="investor-requests-message"></div>
+    </section>
+
+
+    <section class="tab-panel" data-tab-panel="payouts">
+      <div class="section-title"><h3>Выплаты</h3></div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Дата</th><th>Токен</th><th>Сумма</th><th>Процент</th></tr></thead>
+          <tbody id="payouts-body">
+            <tr><td colspan="4">Нет выплат.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="message" id="payouts-message"></div>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="roi">
+      <div class="section-title">
+        <h3>ROI по токенам</h3>
+        <div class="pill" id="roi-status">Загружаем...</div>
+      </div>
+      <div class="filters" style="margin-bottom: 10px;">
+        <input type="date" id="roi-date-from" />
+        <input type="date" id="roi-date-to" />
+        <button type="button" class="secondary-btn" id="roi-apply">Применить период</button>
+        <button type="button" class="secondary-btn" id="roi-export">Экспорт CSV</button>
+      </div>
+      <canvas id="roiChart"></canvas>
+      <div class="table-card" style="margin-top:20px;">
+        <table>
+          <thead><tr><th>Токен</th><th>Инвестировано</th><th>Выплачено</th><th>ROI</th></tr></thead>
+          <tbody id="roi-body">
+            <tr><td colspan="4">Нет данных.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="history">
+      <div class="section-title"><h3>История операций</h3></div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Дата</th><th>Тип</th><th>Описание</th><th>Сумма</th></tr></thead>
+          <tbody id="history-body">
+            <tr><td colspan="4">История появится здесь.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="message" id="history-message"></div>
+    </section>
+    <section class="tab-panel" data-tab-panel="settings">
+      <div class="section-title"><h3>Настройки интерфейса</h3></div>
+      <div class="form-grid">
+        <label>Тема
+          <select id="theme-select">
+            <option value="light">Светлая</option>
+            <option value="dark">Тёмная</option>
+          </select>
+        </label>
+        <label>Формат даты
+          <select id="date-format-select">
+            <option value="DD.MM.YYYY">DD.MM.YYYY</option>
+            <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+          </select>
+        </label>
+        <label>Формат времени
+          <select id="time-format-select">
+            <option value="24h">24-hour (23:59)</option>
+            <option value="12h">12-hour (11:59 PM)</option>
+          </select>
+        </label>
+        <label>Telegram chat ID
+          <input id="telegram-chat-id" type="text" placeholder="Например: 123456789">
+        </label>
+        <div class="meta">
+          Восстановление пароля только через Telegram-бота @GraphBotGleb_bot: POST /api/auth/reset_password/ с telegram_chat_id.
+        </div>
+        <div style="display:flex;align-items:end;gap:8px">
+          <button class="secondary-btn" type="button" id="theme-save-btn">Сохранить настройки</button>
+        </div>
+      </div>
+      <div class="message" id="theme-message"></div>
+      <div class="info-card" style="margin-top:10px">
+        <h4 style="margin:0 0 8px">Горячие клавиши</h4>
+        <p class="meta">Используйте с зажатым <strong>Alt + Shift</strong>:</p>
+        <table>
+          <tbody>
+            <tr><td><strong>1..6</strong></td><td>Переход по вкладкам</td></tr>
+            <tr><td><strong>R</strong></td><td>Обновить портфель, выплаты, ROI и заявки</td></tr>
+            <tr><td><strong>F</strong></td><td>Фокус на поле поиска лейблов</td></tr>
+            <tr><td><strong>L</strong></td><td>Выход из аккаунта</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  {{ labels_payload|json_script:"investor-labels-data" }}
+  <script src="{% static 'investor/dashboard.js' %}"></script>
+  <script src="{% static 'common/theme_preferences.js' %}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+

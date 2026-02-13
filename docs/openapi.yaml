@@ -1,0 +1,198 @@
+openapi: 3.0.3
+info:
+  title: Tockens API
+  version: "1.0.0"
+  description: |
+    REST API for issuer/label/investor flows.
+    Includes auth, token lifecycle, orders, dividends, analytics, and import/export.
+servers:
+  - url: /api
+paths:
+  /auth/register/:
+    post:
+      summary: Register user by role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password, role]
+              properties:
+                username: { type: string, example: investor01 }
+                password: { type: string, example: S3curePass! }
+                role: { type: string, enum: [issuer, label, investor] }
+                email: { type: string, example: user@example.com }
+      responses:
+        "201":
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /session/login/:
+    post:
+      summary: Session login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Logged in
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /session/logout/:
+    post:
+      summary: Session logout
+      responses:
+        "200":
+          description: Logged out
+  /tokens/:
+    get:
+      summary: List tokens
+      responses:
+        "200":
+          description: OK
+    post:
+      summary: Create token
+      responses:
+        "201":
+          description: Created
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /orders/:
+    get:
+      summary: List token orders
+      responses:
+        "200":
+          description: OK
+    post:
+      summary: Create token order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token_id: { type: integer, example: 10 }
+                quantity: { type: number, example: 100 }
+                price_per_unit: { type: number, example: 1.25 }
+                order_type: { type: string, example: INVESTOR_PURCHASE }
+      responses:
+        "201":
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /dividend-schedules/:
+    get:
+      summary: List dividend schedules
+      responses:
+        "200":
+          description: OK
+    post:
+      summary: Create dividend schedule
+      responses:
+        "201":
+          description: Created
+  /dividend-schedules/{id}/execute/:
+    post:
+      summary: Execute dividend schedule
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Executed
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /label/deals/export/:
+    get:
+      summary: Export label deals to CSV
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+                example: "id,token,investor,quantity,price,created_at"
+  /label/deals/import/:
+    post:
+      summary: Import label deals from CSV
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Imported
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  imported: { type: integer, example: 12 }
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        line: { type: integer, example: 7 }
+                        error: { type: string, example: "investor not found" }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /openapi.yaml:
+    get:
+      summary: OpenAPI specification file
+      responses:
+        "200":
+          description: YAML file
+components:
+  responses:
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            invalid_data:
+              value:
+                code: invalid
+                detail: "quantity must be > 0"
+    Forbidden:
+      description: Access denied
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          examples:
+            forbidden:
+              value:
+                code: permission_denied
+                detail: "role does not have access"
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          example: invalid
+        detail:
+          type: string
+          example: "Validation error"

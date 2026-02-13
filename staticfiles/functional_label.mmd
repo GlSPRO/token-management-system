@@ -1,0 +1,55 @@
+graph TD
+classDef layer fill:#30343f,stroke:#30343f,color:#f4f7fb,font-weight:bold
+classDef box fill:#f5f7fb,stroke:#7a8bbf,color:#0f192d
+
+start["Функциональная схема — Лейбл"]:::layer
+
+subgraph Auth["Авторизация"]
+  a_screen["Экран входа"]:::box
+  a_login["Вход"]:::box
+  a_reset["Сброс пароля"]:::box
+  a_ok["Успешный вход"]:::box
+  a_screen --> a_login --> a_ok
+  a_screen --> a_reset
+end
+
+subgraph Profile["Профиль лейбла"]
+  p_card["Профиль / реквизиты"]:::box
+  p_primary["Назначен primary_token"]:::box
+  p_limits["Лимиты продаж / sales_limit"]:::box
+  a_ok --> p_card --> p_primary --> p_limits
+end
+
+subgraph Inventory["Токен лейбла и остатки"]
+  t_view["Просмотр токена\nцена, описание"]:::box
+  t_buy["Покупка у эмитента\nDealEmitterLabel / TokenOrder"]:::box
+  t_stock["Остатки токена\nHolding / LabelBalance"]:::box
+  p_primary --> t_view --> t_buy --> t_stock
+end
+
+subgraph Sales["Продажа инвесторам"]
+  s_create["Создать оффер инвестору\nDealLabelInvestor / TokenOrder"]:::box
+  s_price["Назначить цену / количество"]:::box
+  s_confirm["Подтвердить сделку"]:::box
+  s_portfolio["Мониторинг продаж\nLabelBalance"]:::box
+  t_stock --> s_create --> s_price --> s_confirm --> s_portfolio
+end
+
+subgraph Payouts["Дивиденды и финансы"]
+  d_view["Полученные выплаты\nPayout / cash_balance"]:::box
+  d_hist["История сделок\nTransaction"]:::box
+  s_portfolio --> d_view
+  s_portfolio --> d_hist
+end
+
+subgraph Comms["Коммуникации"]
+  c_news["Анонсы эмитента\nAnnouncement"]:::box
+  c_support["Контакты эмитента"]:::box
+  p_card --> c_news
+  p_card --> c_support
+end
+
+start --> Auth --> Profile --> Inventory --> Sales --> Payouts
+Profile --> Comms
+
+class Auth,Profile,Inventory,Sales,Payouts,Comms layer

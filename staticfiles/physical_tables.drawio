@@ -1,0 +1,129 @@
+<mxfile host="draw.io">
+  <diagram id="physicalTables" name="PhysicalTables">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <!-- USERS -->
+        <mxCell id="u_swim" value="USERS" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="u_pk" value="PK: User_ID INT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="u_swim">
+          <mxGeometry y="28" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="u_fk1" value="-" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="u_swim">
+          <mxGeometry y="56" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="u_rest" value="username/email/password/flags" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="u_swim">
+          <mxGeometry y="84" width="200" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- ISSUER -->
+        <mxCell id="is_swim" value="ISSUER" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="40" width="200" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="is_pk" value="PK: Issuer_ID INT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="is_swim">
+          <mxGeometry y="28" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="is_rest" value="name, cash_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="is_swim">
+          <mxGeometry y="56" width="200" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- LABEL -->
+        <mxCell id="lb_swim" value="LABEL" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="40" width="200" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="lb_pk" value="PK: Label_ID INT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="lb_swim">
+          <mxGeometry y="28" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="lb_fk_token" value="FK: primary_token_id INT (0..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="lb_swim">
+          <mxGeometry y="56" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="lb_rest" value="name, balances, scores, limits" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="lb_swim">
+          <mxGeometry y="84" width="200" height="84" as="geometry"/>
+        </mxCell>
+
+        <!-- INVESTOR -->
+        <mxCell id="inv_swim" value="INVESTOR" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="200" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="inv_pk" value="PK: Investor_ID INT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="inv_swim">
+          <mxGeometry y="28" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="inv_rest" value="name, cash_balance" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="inv_swim">
+          <mxGeometry y="56" width="200" height="56" as="geometry"/>
+        </mxCell>
+
+        <!-- TOKEN -->
+        <mxCell id="t_swim" value="TOKEN" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="200" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_pk" value="PK: Token_ID INT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="t_swim">
+          <mxGeometry y="28" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_fk_issuer" value="FK: Issuer_ID INT (1..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="t_swim">
+          <mxGeometry y="56" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_rest" value="symbol, supplies, price, flags, desc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="t_swim">
+          <mxGeometry y="84" width="200" height="116" as="geometry"/>
+        </mxCell>
+
+        <!-- TOKEN_ORDER (detailed) -->
+        <mxCell id="to_swim" value="TokenOrder" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="240" width="230" height="280" as="geometry"/>
+        </mxCell>
+        <mxCell id="to_pk_cell" value="PK: TokenOrder_ID INT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="to_swim">
+          <mxGeometry y="28" width="230" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="to_fk1" value="FK: Token_ID INT (1..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="to_swim">
+          <mxGeometry y="56" width="230" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="to_fk2" value="FK: Issuer_ID INT (0..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="to_swim">
+          <mxGeometry y="84" width="230" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="to_fk3" value="FK: Label_ID INT (0..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="to_swim">
+          <mxGeometry y="112" width="230" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="to_fk4" value="FK: Investor_ID INT (0..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="to_swim">
+          <mxGeometry y="140" width="230" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="to_fk5" value="FK: Created_By_ID INT (0..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="to_swim">
+          <mxGeometry y="168" width="230" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="to_fields" value="type/status/qty/price/payment/ref/amounts/dates" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="to_swim">
+          <mxGeometry y="196" width="230" height="84" as="geometry"/>
+        </mxCell>
+
+        <!-- USER_PROFILE -->
+        <mxCell id="up_swim" value="UserProfile" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="260" width="200" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="up_pk_cell" value="PK: UserProfile_ID INT" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="up_swim">
+          <mxGeometry y="28" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="up_fk1" value="FK: User_ID INT (1..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="up_swim">
+          <mxGeometry y="56" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="up_fk2" value="FK: Issuer_ID INT (0..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="up_swim">
+          <mxGeometry y="84" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="up_fk3" value="FK: Label_ID INT (0..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="up_swim">
+          <mxGeometry y="112" width="200" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="up_fk4" value="FK: Investor_ID INT (0..1)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;whiteSpace=wrap;html=1;" vertex="1" parent="up_swim">
+          <mxGeometry y="140" width="200" height="28" as="geometry"/>
+        </mxCell>
+
+        <!-- One example link with cardinality -->
+        <mxCell id="link_user_up" edge="1" parent="1" source="u_pk" target="up_fk1" value="1..1 / 1..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;"/>
+        <mxCell id="link_issuer_token" edge="1" parent="1" source="iss_pk" target="t_fk_issuer" value="1..* / *..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;"/>
+        <mxCell id="link_token_order_token" edge="1" parent="1" source="t_pk" target="to_fk1" value="1..* / *..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;"/>
+        <mxCell id="link_token_order_issuer" edge="1" parent="1" source="iss_pk" target="to_fk2" value="1..* / 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;"/>
+        <mxCell id="link_token_order_label" edge="1" parent="1" source="l_pk" target="to_fk3" value="1..* / 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;"/>
+        <mxCell id="link_token_order_investor" edge="1" parent="1" source="inv_pk" target="to_fk4" value="1..* / 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;"/>
+        <mxCell id="link_token_order_user" edge="1" parent="1" source="u_pk" target="to_fk5" value="1..* / 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;"/>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

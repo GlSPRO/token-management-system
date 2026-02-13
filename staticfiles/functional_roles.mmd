@@ -1,0 +1,87 @@
+flowchart TB
+
+classDef layer fill:#30343f,stroke:#30343f,color:#f4f7fb,font-weight:bold
+classDef box fill:#f5f7fb,stroke:#7a8bbf,color:#0f192d
+
+start["Функциональная схема — роли"]:::layer
+
+%% Общий блок авторизации
+subgraph Auth[Авторизация и регистрация]
+  auth_screen["Экран входа / регистрации"]:::box
+  auth_login["Вход\n(issuer/label/investor)"]:::box
+  auth_register["Регистрация"]:::box
+  auth_reset["Сброс пароля"]:::box
+  auth_ok["Успешный вход"]:::box
+  auth_fail["Ошибка входа"]:::box
+  auth_screen --> auth_login --> auth_ok
+  auth_screen --> auth_register --> auth_ok
+  auth_login --> auth_fail
+  auth_screen --> auth_reset
+end
+
+start --> Auth
+
+%% Эмитент
+subgraph IssuerFlow["Эмитент"]
+  prof_i["Профиль эмитента\nконтакт, роль"]:::box
+  token_list_i["Список токенов / базовая цена"]:::box
+  issue_req["Запросы на выпуск токена\n(TokenCreationRequest)"]:::box
+  issue_approve["Одобрение/отклонение выпуска"]:::box
+  issue_execute["Исполнение выпуска\n(Emission, mint)"]:::box
+  deal_label["Продажа лейблу\nDealEmitterLabel / TokenOrder"]:::box
+  analytics_i["Аналитика/снепшоты\n(AnalyticsSnapshot)"]:::box
+  announce_i["Анонсы для лейблов/инвесторов\n(Announcement)"]:::box
+
+  auth_ok --> prof_i
+  prof_i --> token_list_i --> issue_req --> issue_approve --> issue_execute
+  token_list_i --> deal_label
+  token_list_i --> analytics_i
+  prof_i --> announce_i
+end
+
+%% Лейбл
+subgraph LabelFlow["Лейбл"]
+  prof_l["Профиль лейбла\nprimary_token, cash_balance"]:::box
+  token_list_l["Токен лейбла\nцена, лимиты продаж"]:::box
+  buy_from_issuer["Покупка у эмитента\nDealEmitterLabel / TokenOrder"]:::box
+  sell_to_inv["Продажа инвестору\nDealLabelInvestor / TokenOrder"]:::box
+  balances_l["Остатки/балансы\nLabelBalance / Holding"]:::box
+  news_l["Анонсы от эмитента"]:::box
+
+  auth_ok --> prof_l
+  prof_l --> token_list_l --> buy_from_issuer
+  token_list_l --> sell_to_inv --> balances_l
+  prof_l --> news_l
+end
+
+%% Инвестор
+subgraph InvestorFlow["Инвестор"]
+  prof_v["Профиль инвестора"]:::box
+  catalog_v["Каталог токенов"]:::box
+  price_history["История цен\n(PriceHistory)"]:::box
+  buy_v["Покупка токена у лейбла\nDealLabelInvestor / TokenOrder"]:::box
+  holdings_v["Портфель / Holdings\n(InvestorBalance, Holding)"]:::box
+  dividends_v["Дивиденды\n(DividendSchedule/Payout)"]:::box
+  withdraw_v["Вывод средств"]:::box
+  news_v["Анонсы"]:::box
+
+  auth_ok --> prof_v
+  prof_v --> catalog_v --> price_history
+  catalog_v --> buy_v --> holdings_v
+  holdings_v --> dividends_v
+  holdings_v --> withdraw_v
+  prof_v --> news_v
+end
+
+%% Инфраструктурный слой (выравнивание связей)
+infra_align["API/DB слой"]:::layer
+
+deal_label --- infra_align
+buy_from_issuer --- infra_align
+sell_to_inv --- infra_align
+buy_v --- infra_align
+dividends_v --- infra_align
+issue_execute --- infra_align
+analytics_i --- infra_align
+
+class Auth,IssuerFlow,LabelFlow,InvestorFlow layer

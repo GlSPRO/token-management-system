@@ -1,0 +1,319 @@
+Технический отчет по проверке требований проекта
+Проект: Tockens (Django)
+
+============================================================
+Требование 3.1. База данных
+============================================================
+Статус: РЕАЛИЗОВАНО (с оговоркой по PostgreSQL-специфике)
+
+1) Минимум 8 таблиц предметной области
+- Выполнено.
+- В приложении присутствуют 20+ таблиц предметной области (tokens_*), включая:
+  Issuer, Label, Investor, Token, Emission, DealEmitterLabel, DealLabelInvestor,
+  LabelBalance, InvestorBalance, Holding, Transaction, PriceHistory, TokenOrder,
+  DividendSchedule, DividendPayout, AnalyticsSnapshot, Announcement,
+  TokenCreationRequest, UserProfile, UserPreference.
+- Источник: tokens/models.py
+
+2) Нормализация не ниже 3НФ
+- Выполнено.
+- Сущности разделены по доменам, связи вынесены через внешние ключи, M:N реализованы
+  через отдельные таблицы-связки (например Holding, DealEmitterLabel, DealLabelInvestor).
+- Источник: tokens/models.py
+
+3) Реальные связи 1:1, 1:M и M:M; внешние ключи; ограничения целостности
+- Выполнено.
+- 1:1:
+  - UserProfile.user (OneToOneField)
+  - UserPreference.user (OneToOneField)
+- 1:M:
+  - Issuer -> Token
+  - Token -> Emission
+  - Token -> TokenOrder
+  - и др.
+- M:M:
+  - Через промежуточные таблицы Holding / DealEmitterLabel / DealLabelInvestor.
+- Ограничения:
+  - UNIQUE: unique_together для балансов, холдингов, дивидендов, аналитики
+  - CHECK: проверки числовых полей и JSON (на уровне БД/валидации)
+  - NOT NULL: обязательные поля определены без null=True
+- Источники:
+  - tokens/models.py
+  - tokens/migrations/0001_initial.py
+  - tokens/migrations/0003_dividendschedule_userpreference_analyticssnapshot_and_more.py
+  - tokens/migrations/0003_market_models.py
+
+4) Представления (VIEW) для чтения/отчетности
+- Выполнено для PostgreSQL.
+- Реализованы VIEW:
+  - token_performance_view
+  - investor_dividend_view
+- Источники:
+  - sql/business_operations.sql
+  - tokens/migrations/0004_business_sql.py
+
+5) Серверная валидация данных (ограничения, триггеры/процедуры)
+- Выполнено.
+- Процедуры/функции PostgreSQL:
+  - sp_issue_tokens
+  - sp_label_sell_tokens
+  - sp_run_dividend_schedule
+- Триггеры аудита:
+  - trg_audit_tokens_token
+  - trg_audit_tokens_holding
+  - trg_audit_tokens_transaction
+  - trg_audit_tokens_pricehistory
+- Источники:
+  - sql/business_operations.sql
+  - sql/audit_function_and_triggers.sql
+  - tokens/migrations/0002_audit.py
+  - tokens/migrations/0004_business_sql.py
+
+Примечание:
+- Для SQLite (локальный dev) PostgreSQL-объекты (VIEW/функции/триггеры из указанных SQL)
+  не применяются, так как миграции содержат проверку vendor == 'postgresql'.
+
+============================================================
+Требование 3.2. SQL и серверная логика
+============================================================
+Статус: РЕАЛИЗОВАНО
+
+1) Полный CRUD по ключевым сущностям
+- Выполнено.
+- CRUD через DRF ModelViewSet:
+  - TokenViewSet, IssuerViewSet, LabelViewSet, InvestorViewSet
+  - TokenOrderViewSet, DividendScheduleViewSet, DividendPayoutViewSet
+  - AnalyticsSnapshotViewSet, AnnouncementViewSet, TokenCreationRequestViewSet
+  - UserPreferenceViewSet
+- Источники:
+  - tokens/views.py
+  - tokens/urls.py
+
+2) Не менее 3 хранимых процедур (бизнес-операции)
+- Выполнено.
+- Реализованы процедуры/функции PostgreSQL:
+  - sp_issue_tokens
+  - sp_label_sell_tokens
+  - sp_run_dividend_schedule
+- Источники:
+  - sql/business_operations.sql
+  - tokens/migrations/0004_business_sql.py
+
+3) Функции/триггеры для аудита
+- Выполнено.
+- Реализованы:
+  - audit_if_changed()
+  - триггеры: trg_audit_tokens_token, trg_audit_tokens_holding,
+    trg_audit_tokens_transaction, trg_audit_tokens_pricehistory
+- Источники:
+  - sql/audit_function_and_triggers.sql
+  - tokens/migrations/0002_audit.py
+
+4) Транзакции с обработкой ошибок (атомарность бизнес-операций)
+- Выполнено.
+- Используются transaction.atomic + select_for_update в ключевых бизнес-процессах:
+  - продажи эмитент->лейбл, лейбл->инвестор
+  - исполнение заявок, подтверждение платежей
+  - начисление дивидендов
+- Источники:
+  - tokens/models.py (методы sell_to_label, sell_to_investor, execute_schedule)
+  - tokens/views.py (блоки approve/execute/pay/action по заявкам и сделкам)
+
+5) Обработка исключений и возврат человекочитаемых кодов/сообщений в API
+- Выполнено.
+- В API используются человекочитаемые сообщения (`detail`) и HTTP-коды.
+- Добавлен централизованный обработчик исключений DRF, который
+  стандартизирует формат ошибки и добавляет поле `code`.
+- Источники:
+  - tokens/views.py (Response с detail + HTTP status)
+  - tokens/exceptions.py (custom_exception_handler)
+  - config/settings.py (REST_FRAMEWORK.EXCEPTION_HANDLER)
+
+============================================================
+Требование 3.3. Безопасность и администрирование
+============================================================
+Статус: РЕАЛИЗОВАНО
+
+1) Ролевая модель доступа (RBAC), минимум 3 роли
+- Выполнено.
+- Роли доменной модели:
+  - issuer
+  - label
+  - investor
+- Контроль доступа реализован custom-permission классами:
+  - IsIssuer
+  - IsLabel
+  - IsInvestor
+- Для публичных сценариев применяются AllowAny (гостевой доступ), для панели администрирования — Django Admin.
+- Источники:
+  - tokens/models.py (UserProfile.role)
+  - tokens/permissions.py
+  - tokens/views.py
+
+2) Хранение паролей как безопасный хэш; шифрование/маскирование критичных полей
+- Выполнено.
+- Хэширование:
+  - используется стандартное Django-хэширование через user.set_password(...)
+- Маскирование:
+  - payment_reference маскируется в API-ответах сериализаторов заказов.
+- Источники:
+  - tokens/serializers.py (RegistrationSerializer, PasswordResetSerializer)
+  - tokens/serializers.py (TokenOrderSerializer, LabelOrderSerializer, EmitterLabelOrderSerializer)
+
+3) Журнал аудита: кто/когда/что менял (до/после)
+- Выполнено (PostgreSQL).
+- Реализовано:
+  - таблица audit_log
+  - функция audit_if_changed()
+  - триггеры на ключевых таблицах
+  - фиксация username через app.current_user
+- Источники:
+  - sql/audit_function_and_triggers.sql
+  - tokens/migrations/0002_audit.py
+  - tokens/middleware.py
+  - config/settings.py (AuditUserContextMiddleware)
+
+4) Регламент резервного копирования и восстановление (restore на учебном стенде)
+- Выполнено.
+- Реализованы рабочие скрипты:
+  - scripts/backup.ps1
+  - scripts/restore.ps1
+- Регламент и инструкции:
+  - README.md
+  - README_LOCAL.md
+
+5) Конфигурация доступа к БД и секретов (env/серверный конфиг)
+- Выполнено.
+- Ключевые секреты/параметры БД вынесены в переменные окружения:
+  - DJANGO_SECRET_KEY
+  - DATABASE_HOST / DATABASE_NAME / DATABASE_USER / DATABASE_PASSWORD / DATABASE_PORT
+  - JWT и CORS параметры
+- Источники:
+  - config/settings.py
+  - .env.example
+============================================================
+Требование 3.4. Клиент-серверное приложение и API
+============================================================
+Статус: РЕАЛИЗОВАНО (с уточнениями)
+
+1) Клиент (веб) с аутентификацией и работой по ролям
+- Выполнено.
+- Есть web-клиент на Django templates + JS для ролей issuer/label/investor.
+- Аутентификация: session login/logout + JWT endpoints.
+- Ролевой доступ: IsIssuer / IsLabel / IsInvestor.
+- Источники:
+  - tokens/views.py
+  - tokens/permissions.py
+  - tokens/urls.py
+  - tokens/templates/emitter/dashboard.html
+  - tokens/templates/label/dashboard.html
+  - tokens/templates/investor/dashboard.html
+
+2) API (REST) для основных операций + спецификация
+- Выполнено.
+- Основные операции закрыты DRF ViewSet/APIView (tokens, orders, dividends, analytics, announcements, requests, investor/label/emitter flows).
+- Добавлена OpenAPI-спецификация:
+  - docs/openapi.yaml
+  - endpoint: /api/openapi.yaml
+- В спецификации описаны методы, параметры, коды ошибок, примеры ответов ошибок.
+- Источники:
+  - tokens/urls.py
+  - tokens/views.py (OpenAPISpecView)
+  - docs/openapi.yaml
+
+3) Импорт/экспорт данных: минимум CSV и SQL-скрипты (дамп/миграции)
+- Выполнено.
+- CSV export: /api/label/deals/export/
+- CSV import: /api/label/deals/import/ (multipart file upload)
+- SQL dump/restore: scripts/backup.ps1, scripts/restore.ps1
+- Миграции: tokens/migrations/*.py
+- Источники:
+  - tokens/views.py (LabelDealsExportView, LabelDealsImportView)
+  - tokens/urls.py
+  - scripts/backup.ps1
+  - scripts/restore.ps1
+
+4) Адаптивный интерфейс (не менее 3 брейкпоинтов)
+- Выполнено.
+- Добавлены/используются брейкпоинты: 1200px, 900px, 640px.
+- Источники:
+  - tokens/templates/emitter/dashboard.html
+  - tokens/templates/label/dashboard.html
+  - tokens/templates/investor/dashboard.html
+
+5) Настройки пользователя на сервере
+- Выполнено.
+- На сервере хранятся: theme, date_format, number_format, page_size, saved_filters, hotkeys.
+- API для настроек: /api/user-preferences/
+- Источники:
+  - tokens/models.py (UserPreference)
+  - tokens/views.py (UserPreferenceViewSet)
+  - tokens/urls.py
+
+6) Горячие клавиши (не менее 8)
+- Выполнено.
+- Добавлены shortcut-комбинации Alt+Shift+... в role dashboards:
+  - Эмитент: 1..8 (вкладки), N (новый токен), E (экспорт), L (выход)
+  - Лейбл: 1..9 (вкладки), R (refresh), L (выход)
+  - Инвестор: 1..5 (вкладки), R (refresh), F (фокус поиска), L (выход)
+- Источники:
+  - tokens/templates/emitter/dashboard.html
+  - tokens/static/label/dashboard.js
+  - tokens/static/investor/dashboard.js
+
+7) Брендбук интерфейса и единые стили
+- Выполнено.
+- Есть брендбук в светлой и тёмной темах, палитры/типографика/сетка/UI элементы.
+- Общие стили применяются через CSS variables в основных экранах.
+- Источники:
+  - scripts/generate_brandbook.py
+  - staticfiles/brandbook_light.png
+  - staticfiles/brandbook_dark.png
+  - tokens/templates/emitter/dashboard.html
+  - tokens/templates/label/dashboard.html
+  - tokens/templates/investor/dashboard.html
+============================================================
+Требование 3.5. Статистика и отчёты
+============================================================
+Статус: РЕАЛИЗОВАНО
+
+1) Подсистема аналитики: сводные таблицы + минимум 2-3 визуализации
+- Выполнено. 
+
+Еще надо для чего нибудь подключить внешний сервис. что нибудь самое простое: ТГ бот, восстановление по почте или еще что нибудь. Нужно только одно чтото 
+
+- Сводные таблицы/аналитические данные:
+  - инвесторский ROI по токенам (таблица + агрегаты),
+  - история/индекс лейбла,
+  - базовый индекс эмитента.
+- Визуализации (3+):
+  - график базового индекса эмитента,
+  - график индекса лейбла,
+  - график ROI инвестора.
+- Источники:
+  - tokens/templates/emitter/dashboard.html
+  - tokens/templates/label/dashboard.html
+  - tokens/templates/investor/dashboard.html
+  - tokens/static/label/charts.js
+  - tokens/static/investor/dashboard.js
+  - tokens/views.py (BaseIndexView, LabelIndexDataView, InvestorROIView)
+
+2) Фильтры, период, экспорт отчётов в CSV
+- Выполнено.
+- Фильтры/период:
+  - date_from/date_to для аналитики эмитента: /api/emitter/base_index/
+  - date_from/date_to для аналитики лейбла: /api/label/index/
+  - date_from/date_to для ROI инвестора: /api/investor/roi/
+- Экспорт CSV:
+  - /api/emitter/base_index/?export=csv
+  - /api/label/index/?export=csv
+  - /api/investor/roi/?export=csv
+  - /api/label/deals/export/ (ранее реализованный экспорт)
+- UI-контролы периода добавлены в соответствующие панели (эмитент/лейбл/инвестор).
+- Источники:
+  - tokens/views.py
+  - tokens/templates/emitter/dashboard.html
+  - tokens/templates/label/dashboard.html
+  - tokens/templates/investor/dashboard.html
+  - tokens/static/label/charts.js
+  - tokens/static/investor/dashboard.js

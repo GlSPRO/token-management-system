@@ -1,0 +1,270 @@
+classDiagram
+direction TB
+
+classDef entity fill:#eef3ff,stroke:#5b7bd5,stroke-width:1px,color:#111
+classDef user fill:#fff3e6,stroke:#d18f3a,stroke-width:1px,color:#111
+
+class Issuer {
+  +name: str
+  +cash_balance: decimal
+  +sell_to_label(token,label,qty,price)
+}
+
+class Token {
+  +issuer_id: FK
+  +name: str
+  +symbol: str
+  +max_supply: decimal?
+  +total_minted: decimal
+  +price: decimal
+  +base_price: decimal
+  +is_active: bool
+  +created_at: datetime
+  +description: text
+  +available_supply()
+}
+
+class Emission {
+  +token_id: FK
+  +issuer_id: FK
+  +amount: decimal
+  +price_per_token: decimal
+  +comment: str
+  +created_at: datetime
+}
+
+class DealEmitterLabel {
+  +token_id: FK
+  +emitter_id: FK
+  +label_id: FK
+  +amount: decimal
+  +price_per_token: decimal
+  +created_at: datetime
+}
+
+class DealLabelInvestor {
+  +token_id: FK
+  +label_id: FK
+  +investor_id: FK
+  +amount: decimal
+  +price_per_token: decimal
+  +created_at: datetime
+}
+
+class LabelBalance {
+  +label_id: FK
+  +token_id: FK
+  +amount: decimal
+  +updated_at: datetime
+}
+
+class InvestorBalance {
+  +investor_id: FK
+  +token_id: FK
+  +amount: decimal
+  +invested_sum: decimal
+  +updated_at: datetime
+}
+
+class Payout {
+  +token_id: FK
+  +investor_id: FK
+  +amount: decimal
+  +percent: decimal
+  +payout_sum: decimal
+  +created_at: datetime
+}
+
+class Label {
+  +name: str
+  +cash_balance: decimal
+  +avatar_url: url
+  +popularity_score: decimal
+  +profitability_score: decimal
+  +sales_limit: decimal
+  +primary_token_id: FK?
+  +created_at: datetime
+  +updated_at: datetime
+  +sell_to_investor(token,investor,qty,price)
+}
+
+class Investor {
+  +name: str
+  +cash_balance: decimal
+  +portfolio_value()
+}
+
+class Holding {
+  +token_id: FK
+  +label_id: FK?
+  +investor_id: FK?
+  +quantity: decimal
+}
+
+class Transaction {
+  +token_id: FK
+  +tx_type: ISSUE|LABEL_TO_INVESTOR
+  +quantity: decimal
+  +price_per_unit: decimal
+  +from_name: str?
+  +to_name: str?
+  +created_at: datetime
+}
+
+class PriceHistory {
+  +token_id: FK
+  +price: decimal
+  +created_at: datetime
+}
+
+class TokenOrder {
+  +token_id: FK
+  +issuer_id: FK?
+  +label_id: FK?
+  +investor_id: FK?
+  +order_type: LABEL_PURCHASE|INVESTOR_PURCHASE|INVESTOR_SELL
+  +status: NEW|APPROVED|WAIT_PAYMENT|REJECTED|FILLED
+  +quantity: decimal
+  +price_per_unit: decimal
+  +created_by: FK User?
+  +notes: text
+  +created_at: datetime
+  +processed_at: datetime?
+  +paid_at: datetime?
+  +reserved_amount: decimal
+  +investment_amount: decimal?
+  +investment_term_days: int?
+  +payment_method: sbp|card|other?
+  +payment_reference: str?
+  +clean()
+}
+
+class DividendSchedule {
+  +token_id: FK
+  +percentage: decimal
+  +scheduled_for: datetime
+  +description: str
+  +status: PLANNED|EXECUTED|CANCELLED
+  +created_by: FK User?
+  +executed_at: datetime?
+  +created_at: datetime
+  +execute_schedule()
+}
+
+class DividendPayout {
+  +schedule_id: FK
+  +investor_id: FK
+  +holding_quantity: decimal
+  +payout_amount: decimal
+  +status: PENDING|PAID|FAILED
+  +created_at: datetime
+  +paid_at: datetime?
+}
+
+class AnalyticsSnapshot {
+  +token_id: FK
+  +as_of: datetime
+  +total_labels: int
+  +total_investors: int
+  +label_inventory: decimal
+  +investor_inventory: decimal
+  +average_price: decimal
+  +notes: str
+  +payload: json
+  +created_at: datetime
+}
+
+class Announcement {
+  +issuer_id: FK
+  +title: str
+  +message: text
+  +audience: all|label|investor
+  +created_at: datetime
+}
+
+class TokenCreationRequest {
+  +issuer_id: FK
+  +label_id: FK?
+  +token_name: str
+  +symbol: str
+  +quantity: decimal
+  +price: decimal
+  +description: text
+  +status: NEW|APPROVED|REJECTED|FULFILLED
+  +created_at: datetime
+}
+
+class UserProfile {
+  +user_id: OneToOne User
+  +role: issuer|label|investor
+  +issuer_id: FK?
+  +label_id: FK?
+  +investor_id: FK?
+}
+
+class UserPreference {
+  +user_id: OneToOne User
+  +theme: light|dark
+  +date_format: DD.MM.YYYY|YYYY-MM-DD
+  +number_format: str
+  +page_size: int
+  +default_currency: str
+  +hotkeys: json
+  +saved_filters: json
+  +created_at: datetime
+  +updated_at: datetime
+}
+
+class User {
+  +id: int
+  +username: str
+  +email: str
+  +is_active: bool
+}
+
+Issuer "1" -- "*" Token : issues
+Issuer "1" -- "*" Emission : records
+Issuer "1" -- "*" DealEmitterLabel : emitter
+Issuer "1" -- "*" TokenOrder : issuer
+Issuer "1" -- "*" Announcement : publishes
+
+Token "1" -- "*" Emission : has_emissions
+Token "1" -- "*" PriceHistory : price_points
+Token "1" -- "*" Holding : holdings
+Token "1" -- "*" Transaction : transactions
+Token "1" -- "*" TokenOrder : orders
+Token "1" -- "*" DividendSchedule : dividend_plans
+Token "1" -- "*" AnalyticsSnapshot : analytics
+Token "1" -- "*" DealEmitterLabel : deals_emitter_label
+Token "1" -- "*" DealLabelInvestor : deals_label_investor
+Token "1" -- "*" LabelBalance : label_balances
+Token "1" -- "*" InvestorBalance : investor_balances
+Token "1" -- "*" Payout : payouts
+
+Label "1" -- "*" Holding : inventories
+Label "1" -- "*" TokenOrder : label_orders
+Label "1" -- "*" DealEmitterLabel : buys_from_issuer
+Label "1" -- "*" DealLabelInvestor : sells_to_investor
+Label "1" -- "*" LabelBalance : balances
+Label "0..1" -- "*" TokenCreationRequest : requests
+Label "0..1" -- "1" Token : primary_token
+ 
+Investor "1" -- "*" Holding : portfolio
+Investor "1" -- "*" TokenOrder : investor_orders
+Investor "1" -- "*" DealLabelInvestor : buys_from_label
+Investor "1" -- "*" InvestorBalance : balances
+Investor "1" -- "*" DividendPayout : dividend_receipts
+Investor "1" -- "*" Payout : payouts
+
+TokenOrder "1" -- "0..1" User : created_by
+DividendSchedule "1" -- "*" DividendPayout : generates
+DividendSchedule "0..1" -- "1" User : created_by
+TokenCreationRequest "1" -- "1" Issuer : requested_by
+TokenCreationRequest "0..1" -- "1" Label : for_label
+UserProfile "1" -- "1" User : auth_user
+UserProfile "0..1" -- "1" Issuer : links_issuer
+UserProfile "0..1" -- "1" Label : links_label
+UserProfile "0..1" -- "1" Investor : links_investor
+UserPreference "1" -- "1" User : owner
+
+

@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+  <h1>Backup and restore</h1>
+  <p>Operations work with current database state. Use only trusted JSON backup files for restore.</p>
+
+  <div class="module aligned" style="margin-bottom: 24px;">
+    <h2>Create backup</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="backup">
+      <button type="submit" class="default">Download backup (JSON)</button>
+    </form>
+  </div>
+
+  <div class="module aligned">
+    <h2>Restore from backup</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="restore">
+      {{ form.as_p }}
+      <p style="color:#b94a48;">
+        Warning: restore clears current data and loads state from selected backup file.
+      </p>
+      <button type="submit" class="default">Restore</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

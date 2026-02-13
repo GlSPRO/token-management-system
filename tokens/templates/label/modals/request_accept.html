@@ -1,0 +1,33 @@
+<div class="modal" id="request-modal">
+  <div class="modal-content">
+    <button class="modal-close" data-close-modal>&times;</button>
+    <h3>Запрос на покупку токенов</h3>
+    <div class="request-details">
+      <p>Токен: <strong id="request-token-name"></strong></p>
+      <p>Цена: <strong id="request-price"></strong></p>
+      <p>Количество: <strong id="request-qty"></strong></p>
+      <p>Статус: <strong id="request-status"></strong></p>
+    </div>
+    <div class="form-grid" id="request-payment-fields">
+      <label>Способ оплаты
+        <div class="styled-select">
+          <select id="request-method">
+            <option value="">Выберите способ оплаты</option>
+            <option value="sbp">СБП</option>
+            <option value="card">Карта</option>
+            <option value="other">Другое</option>
+          </select>
+          <span class="select-arrow"></span>
+        </div>
+      </label>
+      <label>Комментарий
+        <input id="request-reference" type="text" placeholder="Комментарий или ссылка на оплату">
+      </label>
+    </div>
+    <div class="form-grid">
+      <button class="primary-btn" id="request-pay">Оплатить</button>
+      <button class="secondary-btn" id="request-cancel">Отменить</button>
+    </div>
+    <div class="message" id="request-message"></div>
+  </div>
+</div>

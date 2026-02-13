@@ -1,0 +1,286 @@
+erDiagram
+    USERS {
+        int id_PK
+        string username
+        string email
+        string password
+        boolean is_active
+        string date_joined
+        string last_login
+    }
+    ISSUER {
+        int id_PK
+        string name
+        number cash_balance
+    }
+    LABEL {
+        int id_PK
+        string name
+        number cash_balance
+        string avatar_url
+        number popularity_score
+        number profitability_score
+        number sales_limit
+        int primary_token_id
+        string created_at
+        string updated_at
+    }
+    INVESTOR {
+        int id_PK
+        string name
+        number cash_balance
+    }
+    TOKEN {
+        int id_PK
+        int issuer_id
+        string name
+        string symbol
+        number max_supply
+        number total_minted
+        number price
+        number base_price
+        boolean is_active
+        string created_at
+        string description
+    }
+    EMISSION {
+        int id_PK
+        int token_id
+        int issuer_id
+        number amount
+        number price_per_token
+        string comment
+        string created_at
+    }
+    DEAL_EMITTER_LABEL {
+        int id_PK
+        int token_id
+        int emitter_id
+        int label_id
+        number amount
+        number price_per_token
+        string created_at
+    }
+    DEAL_LABEL_INVESTOR {
+        int id_PK
+        int token_id
+        int label_id
+        int investor_id
+        number amount
+        number price_per_token
+        string created_at
+    }
+    LABEL_BALANCE {
+        int id_PK
+        int label_id
+        int token_id
+        number amount
+        string updated_at
+    }
+    INVESTOR_BALANCE {
+        int id_PK
+        int investor_id
+        int token_id
+        number amount
+        number invested_sum
+        string updated_at
+    }
+    PAYOUT {
+        int id_PK
+        int token_id
+        int investor_id
+        number amount
+        number percent
+        number payout_sum
+        string created_at
+    }
+    HOLDING {
+        int id_PK
+        int token_id
+        int label_id
+        int investor_id
+        number quantity
+    }
+    TRANSACTION {
+        int id_PK
+        int token_id
+        string tx_type
+        number quantity
+        number price_per_unit
+        string created_at
+        string from_name
+        string to_name
+    }
+    PRICE_HISTORY {
+        int id_PK
+        int token_id
+        number price
+        string created_at
+    }
+    TOKEN_ORDER {
+        int id_PK
+        int token_id
+        int issuer_id
+        int label_id
+        int investor_id
+        string order_type
+        string status
+        number quantity
+        number price_per_unit
+        int created_by_id
+        string notes
+        string created_at
+        string processed_at
+        string paid_at
+        number reserved_amount
+        number investment_amount
+        int investment_term_days
+        string payment_method
+        string payment_reference
+    }
+    DIVIDEND_SCHEDULE {
+        int id_PK
+        int token_id
+        number percentage
+        string scheduled_for
+        string description
+        string status
+        int created_by_id
+        string executed_at
+        string created_at
+    }
+    DIVIDEND_PAYOUT {
+        int id_PK
+        int schedule_id
+        int investor_id
+        number holding_quantity
+        number payout_amount
+        string status
+        string created_at
+        string paid_at
+    }
+    ANALYTICS_SNAPSHOT {
+        int id_PK
+        int token_id
+        string as_of
+        int total_labels
+        int total_investors
+        number label_inventory
+        number investor_inventory
+        number average_price
+        string notes
+        string payload
+        string created_at
+    }
+    ANNOUNCEMENT {
+        int id_PK
+        int issuer_id
+        string title
+        string message
+        string audience
+        string created_at
+    }
+    TOKEN_CREATION_REQUEST {
+        int id_PK
+        int issuer_id
+        int label_id
+        string token_name
+        string symbol
+        number quantity
+        number price
+        string description
+        string status
+        string created_at
+    }
+    USER_PROFILE {
+        int id_PK
+        int user_id
+        string role
+        int issuer_id
+        int label_id
+        int investor_id
+    }
+    USER_PREFERENCE {
+        int id_PK
+        int user_id
+        string theme
+        string date_format
+        string number_format
+        int page_size
+        string default_currency
+        string hotkeys
+        string saved_filters
+        string created_at
+        string updated_at
+    }
+
+    USERS ||--o{ USER_PROFILE : has
+    USERS ||--o{ USER_PREFERENCE : has
+    ISSUER ||--o{ TOKEN : owns
+    ISSUER ||--o{ EMISSION : issues
+    ISSUER ||--o{ DEAL_EMITTER_LABEL : emitter
+    ISSUER ||--o{ TOKEN_ORDER : issuer
+    ISSUER ||--o{ ANNOUNCEMENT : posts
+    ISSUER ||--o{ TOKEN_CREATION_REQUEST : requests
+    LABEL ||--o{ DEAL_EMITTER_LABEL : label
+    LABEL ||--o{ DEAL_LABEL_INVESTOR : label
+    LABEL ||--o{ LABEL_BALANCE : balance
+    LABEL ||--o{ TOKEN_ORDER : label
+    LABEL ||--o| TOKEN_CREATION_REQUEST : optional_label
+    LABEL ||--o{ HOLDING : holds
+    INVESTOR ||--o{ DEAL_LABEL_INVESTOR : investor
+    INVESTOR ||--o{ INVESTOR_BALANCE : balance
+    INVESTOR ||--o{ TOKEN_ORDER : investor
+    INVESTOR ||--o{ DIVIDEND_PAYOUT : receives
+    INVESTOR ||--o{ PAYOUT : receives
+    INVESTOR ||--o{ HOLDING : holds
+    TOKEN ||--o{ EMISSION : has
+    TOKEN ||--o{ PRICE_HISTORY : price_points
+    TOKEN ||--o{ TRANSACTION : txs
+    TOKEN ||--o{ TOKEN_ORDER : orders
+    TOKEN ||--o{ DIVIDEND_SCHEDULE : schedules
+    TOKEN ||--o{ ANALYTICS_SNAPSHOT : snapshots
+    TOKEN ||--o{ DEAL_EMITTER_LABEL : deals_el
+    TOKEN ||--o{ DEAL_LABEL_INVESTOR : deals_li
+    TOKEN ||--o{ LABEL_BALANCE : label_bal
+    TOKEN ||--o{ INVESTOR_BALANCE : inv_bal
+    TOKEN ||--o{ PAYOUT : payouts
+    TOKEN ||--o{ HOLDING : holdings
+    TOKEN ||--o{ TOKEN_CREATION_REQUEST : creates
+    EMISSION }o--|| ISSUER : issuer
+    EMISSION }o--|| TOKEN : token
+    DEAL_EMITTER_LABEL }o--|| ISSUER : emitter
+    DEAL_EMITTER_LABEL }o--|| LABEL : label
+    DEAL_EMITTER_LABEL }o--|| TOKEN : token
+    DEAL_LABEL_INVESTOR }o--|| LABEL : label
+    DEAL_LABEL_INVESTOR }o--|| INVESTOR : investor
+    DEAL_LABEL_INVESTOR }o--|| TOKEN : token
+    LABEL_BALANCE }o--|| LABEL : label
+    LABEL_BALANCE }o--|| TOKEN : token
+    INVESTOR_BALANCE }o--|| INVESTOR : investor
+    INVESTOR_BALANCE }o--|| TOKEN : token
+    PAYOUT }o--|| INVESTOR : investor
+    PAYOUT }o--|| TOKEN : token
+    HOLDING }o--|| TOKEN : token
+    HOLDING }o--|| LABEL : label
+    HOLDING }o--|| INVESTOR : investor
+    TRANSACTION }o--|| TOKEN : token
+    PRICE_HISTORY }o--|| TOKEN : token
+    TOKEN_ORDER }o--|| TOKEN : token
+    TOKEN_ORDER }o--|| ISSUER : issuer
+    TOKEN_ORDER }o--|| LABEL : label
+    TOKEN_ORDER }o--|| INVESTOR : investor
+    TOKEN_ORDER }o--|| USERS : created_by
+    DIVIDEND_SCHEDULE }o--|| TOKEN : token
+    DIVIDEND_SCHEDULE }o--|| USERS : created_by
+    DIVIDEND_PAYOUT }o--|| DIVIDEND_SCHEDULE : schedule
+    DIVIDEND_PAYOUT }o--|| INVESTOR : investor
+    ANALYTICS_SNAPSHOT }o--|| TOKEN : token
+    ANNOUNCEMENT }o--|| ISSUER : issuer
+    TOKEN_CREATION_REQUEST }o--|| ISSUER : issuer
+    TOKEN_CREATION_REQUEST }o--|| LABEL : label
+    USER_PROFILE }o--|| USERS : user
+    USER_PROFILE }o--|| ISSUER : issuer
+    USER_PROFILE }o--|| LABEL : label
+    USER_PROFILE }o--|| INVESTOR : investor
+    USER_PREFERENCE }o--|| USERS : user

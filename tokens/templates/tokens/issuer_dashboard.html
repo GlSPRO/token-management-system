@@ -1,0 +1,553 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Панель эмитента {{ issuer.name }}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root{--bg:#030712;--panel:#0f172a;--soft:#142041;--txt:#f8fafc;--muted:rgba(248,250,252,.65);--accent:#60a5fa;--accent2:#c084fc;--danger:#f87171;--success:#34d399}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Inter",sans-serif;background:linear-gradient(135deg,rgba(96,165,250,.2),transparent),var(--bg);color:var(--txt);min-height:100vh;padding-bottom:64px}
+    header{padding:28px clamp(16px,6vw,90px) 12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;justify-content:space-between}
+    h1{margin:0;font-size:clamp(26px,4vw,42px)}
+    .muted{color:var(--muted);font-size:14px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px}
+    button{border:none;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;background:#e2e8f0;color:#0f172a}
+    button.primary{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--txt)}
+    button.danger{background:var(--danger);color:#fff}
+    .grid{padding:0 clamp(16px,6vw,90px);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+    .metric{background:var(--panel);border-radius:22px;padding:18px;border:1px solid rgba(255,255,255,.04)}
+    .metric h4{margin:0;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+    .metric p{margin:10px 0 0;font-size:28px;font-weight:600}
+    main{margin:30px clamp(16px,6vw,90px);background:rgba(15,23,42,.95);border-radius:32px;padding:26px;border:1px solid rgba(255,255,255,.04);box-shadow:0 24px 48px rgba(0,0,0,.45)}
+    .tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+    .tabs button{background:rgba(255,255,255,.06);border:none;color:var(--muted)}
+    .tabs button.active{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff}
+    .panel{display:none}
+    .panel.active{display:block}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}
+    th{text-transform:uppercase;font-size:11px;letter-spacing:.08em;color:var(--muted)}
+    .status{border-radius:999px;padding:4px 10px;font-size:12px;text-transform:uppercase}
+    .status.active{background:rgba(52,211,153,.18);color:var(--success)}
+    .status.paused{background:rgba(248,113,113,.18);color:var(--danger)}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+    .card{background:var(--soft);padding:18px;border-radius:18px;border:1px solid rgba(255,255,255,.05)}
+    .timeline{display:flex;flex-direction:column;gap:12px}
+    .timeline article{border-bottom:1px solid rgba(255,255,255,.04);padding-bottom:10px}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+    .modal.active{display:flex}
+    .modal-box{background:var(--panel);border-radius:24px;padding:20px;width:min(520px,92vw);border:1px solid rgba(255,255,255,.08)}
+    form{display:flex;flex-direction:column;gap:12px}
+    label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+    input,select,textarea{border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);padding:9px 10px;font-family:inherit}
+    textarea{min-height:90px}
+    .toast-box{position:fixed;top:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:60}
+    .toast{min-width:220px;background:var(--panel);border-left:4px solid var(--accent);padding:10px 14px;border-radius:14px;box-shadow:0 18px 28px rgba(0,0,0,.45)}
+    .toast.error{border-color:var(--danger)}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Панель эмитента — {{ issuer.name }}</h1>
+      <p class="muted">Обновлено {{ summary.last_update|date:"d.m.Y H:i" }}</p>
+    </div>
+    <div class="controls">
+      <button class="ghost" data-modal-open="modal-emission">Эмиссия</button>
+      <button class="primary" data-modal-open="modal-create-token">Создать токен</button>
+      <button class="danger" id="btn-logout">Выйти</button>
+    </div>
+  </header>
+
+  <section class="grid">
+    <article class="metric"><h4>Выпущено</h4><p>{{ summary.total_minted|default:0 }}</p><span class="muted">Доступно: {{ summary.available_supply|default:"-" }}</span></article>
+    <article class="metric"><h4>Средняя цена</h4><p>${{ summary.price|default:0 }}</p><span class="muted">Лейблов: {{ summary.active_labels|default:0 }}</span></article>
+    <article class="metric"><h4>Доход эмитента</h4><p>${{ summary.revenue|default:0 }}</p><span class="muted">ID: {{ issuer.id }}</span></article>
+    <article class="metric"><h4>Последняя эмиссия</h4><p>{{ summary.last_issue|date:"d.m.Y" }}</p><span class="muted">UTC</span></article>
+  </section>
+
+  <main>
+    <div class="tabs">
+      <button class="active" data-tab="tokens">Токены</button>
+      <button data-tab="requests">Запросы лейблов</button>
+      <button data-tab="deals">Сделки</button>
+      <button data-tab="limits">Лейблы и лимиты</button>
+      <button data-tab="emissions">История эмиссий</button>
+      <button data-tab="monitoring">Мониторинг</button>
+      <button data-tab="news">Новости</button>
+      <button data-tab="settings">Настройки</button>
+    </div>
+
+    <section class="panel active" data-panel="tokens">
+      <div class="controls" style="justify-content:space-between;margin-bottom:14px">
+        <h2>Все токены</h2>
+        <button class="ghost" data-modal-open="modal-create-token">Новый токен</button>
+      </div>
+      <table>
+        <thead><tr><th>Название</th><th>Символ</th><th>Цена</th><th>Выпущено</th><th>Макс</th><th>Статус</th><th></th></tr></thead>
+        <tbody>
+          {% for token in tokens %}
+          <tr>
+            <td><strong>{{ token.name }}</strong><br><span class="muted">{{ token.description|default:"-" }}</span></td>
+            <td>{{ token.symbol }}</td><td>${{ token.price|default:0 }}</td>
+            <td>{{ token.supply|default:0 }}</td><td>{{ token.max_supply|default:"∞" }}</td>
+            <td><span class="status {% if token.is_active %}active{% else %}paused{% endif %}">{% if token.is_active %}Активен{% else %}Пауза{% endif %}</span></td>
+            <td><button class="ghost js-edit-token"
+                        data-id="{{ token.id }}"
+                        data-name="{{ token.name|escapejs }}"
+                        data-price="{{ token.price }}"
+                        data-max="{{ token.max_supply }}"
+                        data-description="{{ token.description|default_if_none:''|escapejs }}"
+                        data-active="{{ token.is_active|yesno:'1,0' }}">Редактировать</button></td>
+          </tr>
+          {% empty %}<tr><td colspan="7">Нет токенов</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" data-panel="requests">
+      <div class="controls" style="justify-content:space-between;margin-bottom:14px">
+        <h2>Запросы лейблов</h2>
+        <button class="ghost" data-modal-open="modal-request">Создать запрос</button>
+      </div>
+      <h3>На выпуск токенов</h3>
+      <table>
+        <thead><tr><th>Лейбл</th><th>Токен</th><th>Кол-во</th><th>Цена</th><th>Статус</th><th></th></tr></thead>
+        <tbody>
+          {% for req in token_requests %}
+          <tr>
+            <td>{{ req.label.name|default:"-" }}</td>
+            <td>{{ req.token_name }} ({{ req.symbol }})</td>
+            <td>{{ req.quantity }}</td>
+            <td>${{ req.price }}</td>
+            <td>{{ req.get_status_display }}</td>
+            <td class="controls">
+              <button class="ghost js-token-request" data-action="approve" data-id="{{ req.id }}">Одобрить</button>
+              <button class="ghost js-token-request" data-action="reject" data-id="{{ req.id }}">Отклонить</button>
+              <button class="ghost js-token-request" data-action="fulfill" data-id="{{ req.id }}">Завершить</button>
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="6">Заявок нет</td></tr>{% endfor %}
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:26px">На покупку токенов</h3>
+      <table>
+        <thead><tr><th>Лейбл</th><th>Токен</th><th>Количество</th><th>Цена</th><th>Статус</th><th></th></tr></thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>{{ order.label }}</td><td>{{ order.token }}</td><td>{{ order.quantity }}</td><td>${{ order.price }}</td><td>{{ order.status }}</td>
+            <td class="controls">
+              <button class="ghost js-label-request" data-action="approve" data-id="{{ order.id }}">Одобрить</button>
+              <button class="ghost js-label-request" data-action="reject" data-id="{{ order.id }}">Отклонить</button>
+              <button class="ghost js-partial" data-id="{{ order.id }}" data-quantity="{{ order.quantity }}" data-price="{{ order.price }}">Частично</button>
+            </td>
+          </tr>
+          {% empty %}<tr><td colspan="6">Нет данных</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" data-panel="deals">
+      <div class="controls" style="justify-content:space-between;margin-bottom:14px">
+        <h2>Сделки</h2>
+        <button class="primary" data-modal-open="modal-deal">Новая сделка</button>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <h3>Активность лейблов</h3>
+          <div class="timeline">
+            {% for order in orders %}
+            <article><strong>{{ order.label }}</strong><span class="muted">{{ order.quantity }} × ${{ order.price }} — {{ order.status }}</span></article>
+            {% empty %}<p class="muted">Здесь появятся последние заявки.</p>{% endfor %}
+          </div>
+        </article>
+        <article class="card">
+          <h3>Статистика</h3>
+          <p>Активных лейблов: {{ summary.active_labels|default:0 }}</p>
+          <p>Доступно токенов: {{ summary.available_supply|default:"-" }}</p>
+          <p>Средний чек: {% if orders %}${{ orders.0.price }}{% else %}—{% endif %}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="limits">
+      <div class="controls" style="justify-content:space-between;margin-bottom:14px">
+        <h2>Лейблы и лимиты</h2>
+        <button class="ghost" data-modal-open="modal-limit">Настроить лимит</button>
+      </div>
+      <div class="cards">
+        {% for label in labels_summary %}
+        <article class="card">
+          <h3>{{ label.name }}</h3>
+          <p class="muted">Контакт {{ label.contact }}</p>
+          <p>Куплено: {{ label.quantity }}</p>
+          <p>Лимит: {{ label.limit|default:"—" }}</p>
+          <p>Рейтинг: {{ label.rating|default:"-" }}</p>
+          <button class="ghost" data-modal-open="modal-limit" data-label-id="{{ label.id }}" data-label-limit="{{ label.limit|default_if_none:'' }}">Изменить</button>
+        </article>
+        {% empty %}<p class="muted">Лейблов нет</p>{% endfor %}
+      </div>
+    </section>
+
+    <section class="panel" data-panel="emissions">
+      <div class="controls" style="justify-content:space-between;margin-bottom:14px">
+        <h2>История эмиссий</h2>
+        <button class="ghost" id="btn-export">Экспорт CSV</button>
+      </div>
+      <table id="emissions-table">
+        <thead><tr><th>Дата</th><th>Токен</th><th>Объем</th><th>Комментарий</th></tr></thead>
+        <tbody>
+          {% for emission in emissions %}
+          <tr><td>{{ emission.date|date:"d.m.Y H:i" }}</td><td>{{ emission.token }}</td><td>{{ emission.quantity }}</td><td>{{ emission.comment }}</td></tr>
+          {% empty %}<tr><td colspan="4">Нет эмиссий</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" data-panel="monitoring">
+      <div class="controls" style="justify-content:space-between;margin-bottom:14px">
+        <h2>Мониторинг</h2>
+        <button class="ghost" data-modal-open="modal-emission">Настроить правила</button>
+      </div>
+      <div class="cards">
+        <article class="card" style="grid-column:span 2"><canvas id="chart-demand" height="160"></canvas></article>
+        <article class="card">
+          <h3>Аналитика</h3>
+          <p>График показывает динамику спроса со стороны лейблов. Используйте его для прогнозирования новых выпусков и лимитов.</p>
+          <p>Отчеты по лейблам формируются автоматически на стороне API.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="news">
+      <div class="controls" style="justify-content:space-between;margin-bottom:14px">
+        <h2>Новости</h2>
+        <button class="primary" data-modal-open="modal-announcement">Новое объявление</button>
+      </div>
+      <div class="timeline">
+        {% for entry in news_feed %}
+        <article><strong>{{ entry.title }}</strong><p>{{ entry.text }}</p><span class="muted">{{ entry.timestamp|date:"d.m.Y H:i" }}</span></article>
+        {% empty %}<p class="muted">Новостей пока нет</p>{% endfor %}
+      </div>
+    </section>
+
+    <section class="panel" data-panel="settings">
+      <h2>Настройки</h2>
+      <p class="muted">Вы можете завершить сессию и очистить токены. Все кнопки панели выполняют запросы к DRF.</p>
+      <button class="danger" id="btn-logout-secondary">Выйти</button>
+    </section>
+  </main>
+
+  {% comment %} Модальные окна {% endcomment %}
+  <div class="modal" id="modal-create-token">
+    <div class="modal-box">
+      <h3>Создать токен</h3>
+      <form id="form-create-token">
+        <label>Название<input name="name" required></label>
+        <label>Символ<input name="symbol" maxlength="20" required></label>
+        <label>Макс. объем<input type="number" step="0.00000001" name="max_supply"></label>
+        <label>Начальная цена<input type="number" step="0.00000001" name="base_price" required></label>
+        <label>Начальная эмиссия<input type="number" step="0.00000001" name="initial_amount"></label>
+        <label>Описание<textarea name="description"></textarea></label>
+        <div class="controls"><button type="button" class="ghost" data-modal-close>Отмена</button><button class="primary">Создать</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-edit-token">
+    <div class="modal-box">
+      <h3>Редактирование токена</h3>
+      <form id="form-edit-token">
+        <input type="hidden" name="token_id">
+        <label>Название<input name="name" required></label>
+        <label>Цена<input type="number" step="0.00000001" name="price" required></label>
+        <label>Макс. объем<input type="number" step="0.00000001" name="max_supply"></label>
+        <label>Статус<select name="is_active"><option value="true">Активен</option><option value="false">Пауза</option></select></label>
+        <label>Описание<textarea name="description"></textarea></label>
+        <div class="controls"><button type="button" class="ghost" data-modal-close>Отмена</button><button class="primary">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-request">
+    <div class="modal-box">
+      <h3>Создать запрос лейблу</h3>
+      <form id="form-request">
+        <label>Токен<select name="token_id" required><option value="">Выберите</option>{% for token in tokens %}<option value="{{ token.id }}">{{ token.name }} ({{ token.symbol }})</option>{% endfor %}</select></label>
+        <label>Лейбл<select name="label_id" required><option value="">Выберите</option>{% for label in labels %}<option value="{{ label.id }}">{{ label.name }}</option>{% endfor %}</select></label>
+        <label>Количество<input type="number" step="0.00000001" name="amount" required></label>
+        <label>Цена<input type="number" step="0.00000001" name="price_per_token" required></label>
+        <label>Комментарий<textarea name="comment"></textarea></label>
+        <div class="controls"><button type="button" class="ghost" data-modal-close>Отмена</button><button class="primary">Отправить</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-deal">
+    <div class="modal-box">
+      <h3>Новая сделка</h3>
+      <form id="form-deal">
+        <label>Токен<select name="token_id" required><option value="">Выберите</option>{% for token in tokens %}<option value="{{ token.id }}">{{ token.name }} ({{ token.symbol }})</option>{% endfor %}</select></label>
+        <label>Лейбл<select name="label_id" required><option value="">Выберите</option>{% for label in labels %}<option value="{{ label.id }}">{{ label.name }}</option>{% endfor %}</select></label>
+        <label>Количество<input type="number" name="amount" step="0.00000001" required></label>
+        <label>Цена<input type="number" name="price_per_token" step="0.00000001" required></label>
+        <div class="controls"><button type="button" class="ghost" data-modal-close>Отмена</button><button class="primary">Провести</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-limit">
+    <div class="modal-box">
+      <h3>Лимит лейбла</h3>
+      <form id="form-limit">
+        <label>Лейбл<select name="label_id" required><option value="">Выберите</option>{% for label in labels %}<option value="{{ label.id }}">{{ label.name }}</option>{% endfor %}</select></label>
+        <label>Лимит<input type="number" step="0.00000001" name="sales_limit" required></label>
+        <div class="controls"><button type="button" class="ghost" data-modal-close>Отмена</button><button class="primary">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-announcement">
+    <div class="modal-box">
+      <h3>Новое объявление</h3>
+      <form id="form-announcement">
+        <label>Заголовок<input name="title" required></label>
+        <label>Текст<textarea name="message" required></textarea></label>
+        <label>Аудитория<select name="audience"><option value="all">Все</option><option value="labels">Лейблы</option><option value="investors">Инвесторы</option></select></label>
+        <div class="controls"><button type="button" class="ghost" data-modal-close>Отмена</button><button class="primary">Опубликовать</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-emission">
+    <div class="modal-box">
+      <h3>Правила эмиссии</h3>
+      <form id="form-emission">
+        <label>Токен<select name="token_id" required><option value="">Выберите</option>{% for token in tokens %}<option value="{{ token.id }}">{{ token.name }} ({{ token.symbol }})</option>{% endfor %}</select></label>
+        <label>Макс. объем<input type="number" step="0.00000001" name="max_supply"></label>
+        <label>Ежедневный лимит<input type="number" step="0.00000001" name="daily_limit"></label>
+        <label>Базовая цена<input type="number" step="0.00000001" name="base_price"></label>
+        <label>Мин. цена<input type="number" step="0.00000001" name="min_price"></label>
+        <label>Комментарий<textarea name="comment"></textarea></label>
+        <div class="controls"><button type="button" class="ghost" data-modal-close>Закрыть</button><button class="primary">Сохранить</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-partial">
+    <div class="modal-box">
+      <h3>Частичное одобрение</h3>
+      <form id="form-partial">
+        <input type="hidden" name="order_id">
+        <label>Количество<input type="number" step="0.00000001" name="quantity" required></label>
+        <label>Цена<input type="number" step="0.00000001" name="price" required></label>
+        <div class="controls"><button type="button" class="ghost" data-modal-close>Отмена</button><button class="primary">Применить</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toasts"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const csrf = document.querySelector('meta[name="csrf-token"]').content;
+      const tabs = document.querySelectorAll('.tabs button');
+      const panels = document.querySelectorAll('.panel');
+      tabs.forEach(btn => btn.addEventListener('click', () => {
+        tabs.forEach(b => b.classList.toggle('active', b === btn));
+        panels.forEach(p => p.classList.toggle('active', p.dataset.panel === btn.dataset.tab));
+      }));
+
+      const openModal = id => document.getElementById(id)?.classList.add('active');
+      const closeModal = modal => modal.classList.remove('active');
+      document.querySelectorAll('[data-modal-open]').forEach(btn => btn.addEventListener('click', () => {
+        if (btn.dataset.labelId) {
+          const limitForm = document.getElementById('form-limit');
+          limitForm.label_id.value = btn.dataset.labelId;
+          limitForm.sales_limit.value = btn.dataset.labelLimit || '';
+        }
+        openModal(btn.dataset.modalOpen);
+      }));
+      document.querySelectorAll('[data-modal-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.closest('.modal'))));
+      document.querySelectorAll('.modal').forEach(modal => modal.addEventListener('click', e => {
+        if (e.target === modal) closeModal(modal);
+      }));
+
+      const toastBox = document.getElementById('toasts');
+      const notify = (msg, type='success') => {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        toastBox.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+      };
+      const api = async (url, method='GET', body) => {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Ошибка запроса');
+        return data;
+      };
+
+      document.getElementById('form-create-token').addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = Object.fromEntries(new FormData(e.target));
+        try {
+          await api('/api/emitter/tokens/create/', 'POST', payload);
+          notify('Токен создан');
+          location.reload();
+        } catch (err) { notify(err.message, 'error'); }
+      });
+
+      document.querySelectorAll('.js-edit-token').forEach(btn => btn.addEventListener('click', () => {
+        const form = document.getElementById('form-edit-token');
+        form.token_id.value = btn.dataset.id;
+        form.name.value = btn.dataset.name;
+        form.price.value = btn.dataset.price || '';
+        form.max_supply.value = btn.dataset.max || '';
+        form.description.value = btn.dataset.description || '';
+        form.is_active.value = btn.dataset.active === '1' ? 'true' : 'false';
+        openModal('modal-edit-token');
+      }));
+      document.getElementById('form-edit-token').addEventListener('submit', async e => {
+        e.preventDefault();
+        const form = e.target;
+        const payload = {
+          name: form.name.value,
+          price: form.price.value,
+          max_supply: form.max_supply.value || null,
+          description: form.description.value,
+          is_active: form.is_active.value === 'true',
+        };
+        try {
+          await api(`/api/tokens/${form.token_id.value}/`, 'PATCH', payload);
+          notify('Токен обновлен');
+          location.reload();
+        } catch (err) { notify(err.message, 'error'); }
+      });
+
+      document.getElementById('form-request').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+          await api('/api/emitter/deals/create/', 'POST', Object.fromEntries(new FormData(e.target)));
+          notify('Запрос создан');
+        } catch (err) { notify(err.message, 'error'); }
+      });
+
+      document.getElementById('form-deal').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+          await api('/api/emitter/deals/', 'POST', Object.fromEntries(new FormData(e.target)));
+          notify('Сделка проведена');
+          location.reload();
+        } catch (err) { notify(err.message, 'error'); }
+      });
+
+      document.getElementById('form-limit').addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = Object.fromEntries(new FormData(e.target));
+        try {
+          await api(`/api/labels/${payload.label_id}/`, 'PATCH', { sales_limit: payload.sales_limit });
+          notify('Лимит сохранен');
+          location.reload();
+        } catch (err) { notify(err.message, 'error'); }
+      });
+
+      document.getElementById('form-announcement').addEventListener('submit', async e => {
+        e.preventDefault();
+        try {
+          await api('/api/announcements/', 'POST', Object.fromEntries(new FormData(e.target)));
+          notify('Объявление опубликовано');
+          location.reload();
+        } catch (err) { notify(err.message, 'error'); }
+      });
+
+      document.getElementById('form-emission').addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = Object.fromEntries(new FormData(e.target));
+        const { token_id, ...rest } = payload;
+        try {
+          await api(`/api/tokens/${token_id}/`, 'PATCH', rest);
+          notify('Настройки сохранены');
+        } catch (err) { notify(err.message, 'error'); }
+      });
+
+      document.getElementById('form-partial').addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = Object.fromEntries(new FormData(e.target));
+        try {
+          await api(`/api/orders/${payload.order_id}/`, 'PATCH', {
+            quantity: payload.quantity,
+            price_per_unit: payload.price,
+          });
+          await api(`/api/emitter/label_requests/${payload.order_id}/approve/`, 'POST');
+          notify('Частичное одобрение выполнено');
+          location.reload();
+        } catch (err) { notify(err.message, 'error'); }
+      });
+      document.querySelectorAll('.js-partial').forEach(btn => btn.addEventListener('click', () => {
+        const form = document.getElementById('form-partial');
+        form.order_id.value = btn.dataset.id;
+        form.quantity.value = btn.dataset.quantity;
+        form.price.value = btn.dataset.price;
+        openModal('modal-partial');
+      }));
+
+      document.querySelectorAll('.js-token-request').forEach(btn => btn.addEventListener('click', async () => {
+        try {
+          await api(`/api/token-requests/${btn.dataset.id}/${btn.dataset.action}/`, 'POST');
+          notify('Статус обновлен');
+          location.reload();
+        } catch (err) { notify(err.message, 'error'); }
+      }));
+      document.querySelectorAll('.js-label-request').forEach(btn => btn.addEventListener('click', async () => {
+        try {
+          await api(`/api/emitter/label_requests/${btn.dataset.id}/${btn.dataset.action}/`, 'POST');
+          notify('Заявка обновлена');
+          location.reload();
+        } catch (err) { notify(err.message, 'error'); }
+      }));
+
+      const logout = async () => {
+        try { await api('/api/session/logout/', 'POST'); } catch (_) {}
+        localStorage.removeItem('tockens_access');
+        location.href = '/';
+      };
+      document.getElementById('btn-logout').addEventListener('click', logout);
+      document.getElementById('btn-logout-secondary').addEventListener('click', logout);
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const rows = Array.from(document.querySelectorAll('#emissions-table tr')).map(tr =>
+          Array.from(tr.children).map(td => `"${td.innerText.replace(/"/g,'""')}"`).join(',')
+        ).join('\\n');
+        const blob = new Blob([rows], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = `emissions_${Date.now()}.csv`; link.click(); URL.revokeObjectURL(url);
+      });
+
+      const labels = JSON.parse('{{ analytics_labels|safe }}');
+      const values = JSON.parse('{{ analytics_values|safe }}');
+      const ctx = document.getElementById('chart-demand');
+      if (ctx && window.Chart) {
+        new Chart(ctx, {
+          type: 'line',
+          data: { labels, datasets:[{ data: values, borderColor:'#60a5fa', backgroundColor:'rgba(96,165,250,.15)', fill:true, tension:.35 }] },
+          options: { plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#94a3b8'},grid:{color:'rgba(148,163,184,.2)'}},y:{ticks:{color:'#94a3b8'},grid:{color:'rgba(148,163,184,.1)'}}}}
+        });
+      }
+    });
+  </script>
+</body>
+</html>

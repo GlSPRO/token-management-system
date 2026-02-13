@@ -1,0 +1,71 @@
+graph TD
+classDef layer fill:#30343f,stroke:#30343f,color:#f4f7fb,font-weight:bold
+classDef box fill:#f5f7fb,stroke:#7a8bbf,color:#0f192d
+
+start["Функциональная схема — Инвестор"]:::layer
+
+subgraph Auth["Авторизация"]
+  a_screen["Экран входа"]:::box
+  a_login["Вход"]:::box
+  a_register["Регистрация"]:::box
+  a_reset["Сброс пароля"]:::box
+  a_ok["Успешный вход"]:::box
+  a_screen --> a_login --> a_ok
+  a_screen --> a_register --> a_ok
+  a_screen --> a_reset
+end
+
+subgraph Profile["Профиль инвестора"]
+  p_card["Профиль / контактные данные"]:::box
+  p_prefs["Настройки темы, формат даты\nUserPreference"]:::box
+  a_ok --> p_card --> p_prefs
+end
+
+subgraph Catalog["Каталог токенов"]
+  c_list["Список токенов\nцены, активность"]:::box
+  c_filters["Фильтры: цена, эмитент,\nпопулярность"]:::box
+  c_history["История цен по токену\nPriceHistory"]:::box
+  p_prefs --> c_list --> c_filters
+  c_list --> c_history
+end
+
+subgraph Purchase["Покупка токена"]
+  buy_select["Выбор токена\nколичество"]:::box
+  buy_order["Создание заявки\nTokenOrder (investor_purchase)"]:::box
+  buy_confirm["Оплата / подтверждение"]:::box
+  c_filters --> buy_select --> buy_order --> buy_confirm
+end
+
+subgraph Portfolio["Портфель"]
+  hold_view["Баланс по токенам\nHolding / InvestorBalance"]:::box
+  hold_value["Текущая стоимость"]:::box
+  hold_tx["История сделок\nTransaction"]:::box
+  buy_confirm --> hold_view --> hold_value
+  hold_view --> hold_tx
+end
+
+subgraph Dividends["Дивиденды"]
+  div_plan["Запланированные выплаты\nDividendSchedule"]:::box
+  div_payout["Начисленные выплаты\nDividendPayout"]:::box
+  hold_view --> div_plan --> div_payout
+end
+
+subgraph Cash["Деньги"]
+  cash_withdraw["Вывод средств"]:::box
+  cash_add["Пополнение счета"]:::box
+  hold_view --> cash_withdraw
+  hold_view --> cash_add
+end
+
+subgraph Comms["Коммуникации"]
+  news["Анонсы эмитентов\nAnnouncement"]:::box
+  support["Контакты поддержки"]:::box
+  p_card --> news
+  p_card --> support
+end
+
+start --> Auth --> Profile --> Catalog --> Purchase --> Portfolio --> Dividends
+Portfolio --> Cash
+Profile --> Comms
+
+class Auth,Profile,Catalog,Purchase,Portfolio,Dividends,Cash,Comms layer

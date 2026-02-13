@@ -1,0 +1,33 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual env
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# Django / local runtime
+*.log
+db.sqlite3
+/static/
+/media/
+
+# Node
+node_modules/
+frontend/app/node_modules/
+staticfiles/app/node_modules/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local cloned repo artifacts
+token-management-system/

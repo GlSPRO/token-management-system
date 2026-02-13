@@ -1,0 +1,71 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+  <h1>Audit log</h1>
+  <p>Shows latest records from database table <code>audit_log</code>.</p>
+
+  <div class="module aligned" style="margin-bottom: 16px;">
+    <h2>Filters</h2>
+    <form method="get" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end;">
+      <label>Username
+        <input type="text" name="username" value="{{ username_filter }}" />
+      </label>
+      <label>Table
+        <input type="text" name="table_name" value="{{ table_filter }}" />
+      </label>
+      <label>Action
+        <select name="action">
+          <option value="" {% if not action_filter %}selected{% endif %}>Any</option>
+          <option value="INSERT" {% if action_filter == "INSERT" %}selected{% endif %}>INSERT</option>
+          <option value="UPDATE" {% if action_filter == "UPDATE" %}selected{% endif %}>UPDATE</option>
+          <option value="DELETE" {% if action_filter == "DELETE" %}selected{% endif %}>DELETE</option>
+        </select>
+      </label>
+      <label>Limit
+        <input type="number" name="limit" value="{{ limit_filter }}" min="10" max="1000" />
+      </label>
+      <button type="submit" class="default">Apply</button>
+    </form>
+  </div>
+
+  {% if error_text %}
+    <p style="color:#b94a48;">Cannot read audit log: {{ error_text }}</p>
+    <p>Check that you are using PostgreSQL and migration for audit table/triggers was applied.</p>
+  {% else %}
+    <div class="module">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:8px;">ID</th>
+            <th style="text-align:left;padding:8px;">Time</th>
+            <th style="text-align:left;padding:8px;">User</th>
+            <th style="text-align:left;padding:8px;">Action</th>
+            <th style="text-align:left;padding:8px;">Table</th>
+            <th style="text-align:left;padding:8px;">Row ID</th>
+            <th style="text-align:left;padding:8px;">Before</th>
+            <th style="text-align:left;padding:8px;">After</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td style="padding:8px;vertical-align:top;">{{ row.id }}</td>
+              <td style="padding:8px;vertical-align:top;">{{ row.changed_at }}</td>
+              <td style="padding:8px;vertical-align:top;">{{ row.username }}</td>
+              <td style="padding:8px;vertical-align:top;">{{ row.action }}</td>
+              <td style="padding:8px;vertical-align:top;">{{ row.table_name }}</td>
+              <td style="padding:8px;vertical-align:top;">{{ row.row_id }}</td>
+              <td style="padding:8px;vertical-align:top;max-width:320px;"><pre style="white-space:pre-wrap;margin:0;">{{ row.before_data }}</pre></td>
+              <td style="padding:8px;vertical-align:top;max-width:320px;"><pre style="white-space:pre-wrap;margin:0;">{{ row.after_data }}</pre></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" style="padding:8px;">No records found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

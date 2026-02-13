@@ -1,0 +1,61 @@
+﻿Тест-кейсы (выдержка)
+
+TC-01 RBAC: label не может открыть issuer base index
+- Шаги: GET /api/emitter/base_index/ от label JWT
+- Ожидание: 403/404
+- Автотест: test_rbac_label_cannot_access_issuer_base_index
+
+TC-02 E2E продажи
+- Шаги: issuer sell_to_label -> label sell_to_investor -> investor portfolio
+- Ожидание: 200/200/200, portfolio_value присутствует
+- Автотест: test_end_to_end_flow
+
+TC-03 User preferences CRUD
+- Шаги: POST /api/user-preferences -> GET /api/user-preferences
+- Ожидание: 201, затем запись видна
+- Автотест: test_user_preferences_flow
+
+TC-04 TokenOrder CRUD (create)
+- Шаги: POST /api/orders
+- Ожидание: 201, order_type корректен
+- Автотест: test_token_order_creation
+
+TC-05 Дивиденды execute
+- Шаги: создать holding + schedule, POST /api/dividend-schedules/{id}/execute/
+- Ожидание: status EXECUTED, payout создан
+- Автотест: test_dividend_schedule_execute_endpoint
+
+TC-06 Инвестор ROI период + CSV
+- Шаги: GET /api/investor/roi/?date_from=...&date_to=... и ?export=csv
+- Ожидание: 200, поле roi; CSV content-type
+- Автотест: test_investor_roi_period_and_csv_export
+
+TC-07 Label index CSV
+- Шаги: создать сделки, GET /api/label/index/?export=csv
+- Ожидание: 200, text/csv
+- Автотест: test_label_index_csv_export
+
+TC-08 Label deals import/export
+- Шаги: POST /api/label/deals/import (csv), GET /api/label/deals/export
+- Ожидание: import>=1, export text/csv
+- Автотест: test_label_deals_import_export_integration
+
+TC-09 SQL injection-like payload
+- Шаги: POST /api/investor/withdraw amount="1; DROP ..."
+- Ожидание: 400/422, таблица Token доступна
+- Автотест: test_sql_injection_like_payload_is_handled
+
+TC-10 Маскирование критичного поля
+- Шаги: создать order с payment_reference, GET /api/orders
+- Ожидание: payment_reference возвращается в masked виде
+- Автотест: test_payment_reference_is_masked_in_orders_api
+
+TC-11 Emitter analytics CSV
+- Шаги: GET /api/emitter/base_index/?date_from=...&date_to=...&export=csv
+- Ожидание: 200, text/csv
+- Автотест: test_emitter_base_index_csv_export
+
+TC-12 Транзакционный отказ без потери консистентности
+- Шаги: sell_to_investor при нулевом балансе investor
+- Ожидание: 400, количество у label не изменилось
+- Автотест: test_sell_to_investor_rejects_when_investor_has_no_funds

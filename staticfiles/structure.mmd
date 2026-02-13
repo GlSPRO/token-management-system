@@ -1,0 +1,72 @@
+flowchart TB
+
+classDef layer fill:#0d1322,stroke:#0d1322,color:#f4f7fb,font-weight:bold
+classDef box fill:#eef3ff,stroke:#5b7bd5,color:#0f192d
+classDef infra fill:#f8f2e5,stroke:#c4a46a,color:#3a2d12
+classDef ext fill:#e6f7ff,stroke:#6bb7e8,color:#0f1c2e
+
+subgraph Clients[Клиенты / UI]
+  spa["React SPA (Vite dev 5173,\nbuild -> static)"]:::box
+  admin["Django Admin"]:::box
+end
+
+subgraph API[Django + DRF]
+  urls["config/urls.py\nrouter + tokens.urls"]:::box
+  views["tokens/views.py\nViewSets/TemplateView/SessionAuth"]:::box
+  serializers["tokens/serializers.py"]:::box
+  perms["tokens/permissions.py\nIsIssuer/IsLabel/IsInvestor"]:::box
+  tokens_urls["tokens/urls.py"]:::box
+end
+
+subgraph Domain[Доменные модели tokens.models]
+  core_models["Issuer, Label, Investor,\nToken, Holding, Transaction,\nPriceHistory, Emission"]:::box
+  balances["LabelBalance, InvestorBalance,\nDealEmitterLabel, DealLabelInvestor,\nTokenOrder"]:::box
+  dividends["DividendSchedule, DividendPayout,\nPayout"]:::box
+  aux["AnalyticsSnapshot, Announcement,\nTokenCreationRequest,\nUserProfile, UserPreference"]:::box
+end
+
+subgraph Infra[Инфраструктура]
+  gunicorn["Gunicorn / Django\n:8000"]:::infra
+  whitenoise["WhiteNoise /static\nSPA build + brandbook"]:::infra
+  sqlite["SQLite (dev)\ndb.sqlite3"]:::infra
+  postgres["PostgreSQL (prod)\nsp_issue_tokens\nsp_label_sell_tokens\nsp_run_dividend_schedule"]:::infra
+  pgadmin["pgAdmin :5050 (optional)"]:::ext
+end
+
+spa -->|REST/JSON| urls
+admin --> urls
+
+urls --> tokens_urls
+tokens_urls --> views
+views --> serializers
+views --> perms
+views --> core_models
+views --> balances
+views --> dividends
+views --> aux
+serializers --> core_models
+serializers --> balances
+serializers --> dividends
+serializers --> aux
+perms --> aux
+
+gunicorn --> urls
+whitenoise --> spa
+
+core_models --> sqlite
+balances --> sqlite
+dividends --> sqlite
+aux --> sqlite
+
+core_models -. optional .-> postgres
+balances -. optional .-> postgres
+dividends -. optional .-> postgres
+aux -. optional .-> postgres
+postgres -. admin .-> pgadmin
+
+click sqlite "local file storage"
+click postgres "uses env: DATABASE_*"
+click spa "frontend/app (Vite)"
+click views "tokens/views.py"
+
+class Clients,API,Domain layer

@@ -1,0 +1,302 @@
+flowchart TB
+
+%% USERS
+subgraph USERS [USERS]
+  u_pk["PK: User_ID INT"]
+  u_username["username VARCHAR(150) UNIQUE"]
+  u_email["email VARCHAR(254)"]
+  u_password["password VARCHAR(128)"]
+  u_active["is_active BOOLEAN"]
+  u_joined["date_joined DATETIME"]
+  u_last_login["last_login DATETIME"]
+end
+
+%% ISSUER
+subgraph ISSUER [ISSUER]
+  iss_pk["PK: Issuer_ID INT"]
+  iss_name["name VARCHAR(200)"]
+  iss_cash["cash_balance DECIMAL(20,2)"]
+end
+
+%% LABEL
+subgraph LABEL [LABEL]
+  l_pk["PK: Label_ID INT"]
+  l_name["name VARCHAR(200)"]
+  l_cash["cash_balance DECIMAL(20,2)"]
+  l_avatar["avatar_url VARCHAR(200)"]
+  l_pop["popularity_score DECIMAL(10,2)"]
+  l_prof["profitability_score DECIMAL(10,2)"]
+  l_limit["sales_limit DECIMAL(20,2)"]
+  l_primary["FK: primary_token_id INT"]
+  l_created["created_at DATETIME"]
+  l_updated["updated_at DATETIME"]
+end
+
+%% INVESTOR
+subgraph INVESTOR [INVESTOR]
+  inv_pk["PK: Investor_ID INT"]
+  inv_name["name VARCHAR(200)"]
+  inv_cash["cash_balance DECIMAL(20,2)"]
+end
+
+%% TOKEN
+subgraph TOKEN [TOKEN]
+  t_pk["PK: Token_ID INT"]
+  t_issuer["FK: Issuer_ID INT"]
+  t_name["name VARCHAR(200)"]
+  t_symbol["symbol VARCHAR(20)"]
+  t_max["max_supply DECIMAL(30,8)"]
+  t_minted["total_minted DECIMAL(30,8)"]
+  t_price["price DECIMAL(20,8)"]
+  t_base["base_price DECIMAL(20,8)"]
+  t_active["is_active BOOLEAN"]
+  t_created["created_at DATETIME"]
+  t_desc["description TEXT"]
+end
+
+%% EMISSION
+subgraph EMISSION [EMISSION]
+  em_pk["PK: Emission_ID INT"]
+  em_token["FK: Token_ID INT"]
+  em_issuer["FK: Issuer_ID INT"]
+  em_amount["amount DECIMAL(30,8)"]
+  em_price["price_per_token DECIMAL(20,8)"]
+  em_comment["comment VARCHAR(255)"]
+  em_created["created_at DATETIME"]
+end
+
+%% DEAL_EMITTER_LABEL
+subgraph DEAL_EMITTER_LABEL [DealEmitterLabel]
+  del_pk["PK: DealEmitterLabel_ID INT"]
+  del_token["FK: Token_ID INT"]
+  del_emitter["FK: Issuer_ID INT"]
+  del_label["FK: Label_ID INT"]
+  del_amount["amount DECIMAL(30,8)"]
+  del_price["price_per_token DECIMAL(20,8)"]
+  del_created["created_at DATETIME"]
+end
+
+%% DEAL_LABEL_INVESTOR
+subgraph DEAL_LABEL_INVESTOR [DealLabelInvestor]
+  dli_pk["PK: DealLabelInvestor_ID INT"]
+  dli_token["FK: Token_ID INT"]
+  dli_label["FK: Label_ID INT"]
+  dli_investor["FK: Investor_ID INT"]
+  dli_amount["amount DECIMAL(30,8)"]
+  dli_price["price_per_token DECIMAL(20,8)"]
+  dli_created["created_at DATETIME"]
+end
+
+%% LABEL_BALANCE
+subgraph LABEL_BALANCE [LabelBalance]
+  lb_pk["PK: LabelBalance_ID INT"]
+  lb_label["FK: Label_ID INT"]
+  lb_token["FK: Token_ID INT"]
+  lb_amount["amount DECIMAL(30,8)"]
+  lb_updated["updated_at DATETIME"]
+end
+
+%% INVESTOR_BALANCE
+subgraph INVESTOR_BALANCE [InvestorBalance]
+  ib_pk["PK: InvestorBalance_ID INT"]
+  ib_investor["FK: Investor_ID INT"]
+  ib_token["FK: Token_ID INT"]
+  ib_amount["amount DECIMAL(30,8)"]
+  ib_invested["invested_sum DECIMAL(20,2)"]
+  ib_updated["updated_at DATETIME"]
+end
+
+%% PAYOUT
+subgraph PAYOUT [Payout]
+  p_pk["PK: Payout_ID INT"]
+  p_token["FK: Token_ID INT"]
+  p_investor["FK: Investor_ID INT"]
+  p_amount["amount DECIMAL(20,8)"]
+  p_percent["percent DECIMAL(5,2)"]
+  p_sum["payout_sum DECIMAL(20,2)"]
+  p_created["created_at DATETIME"]
+end
+
+%% HOLDING
+subgraph HOLDING [Holding]
+  h_pk["PK: Holding_ID INT"]
+  h_token["FK: Token_ID INT"]
+  h_label["FK: Label_ID INT"]
+  h_investor["FK: Investor_ID INT"]
+  h_qty["quantity DECIMAL(30,8)"]
+end
+
+%% TRANSACTION
+subgraph TRANSACTION [Transaction]
+  tr_pk["PK: Transaction_ID INT"]
+  tr_token["FK: Token_ID INT"]
+  tr_type["tx_type VARCHAR(40)"]
+  tr_qty["quantity DECIMAL(30,8)"]
+  tr_price["price_per_unit DECIMAL(20,8)"]
+  tr_created["created_at DATETIME"]
+  tr_from["from_name VARCHAR(200)"]
+  tr_to["to_name VARCHAR(200)"]
+end
+
+%% PRICE_HISTORY
+subgraph PRICE_HISTORY [PriceHistory]
+  ph_pk["PK: PriceHistory_ID INT"]
+  ph_token["FK: Token_ID INT"]
+  ph_price["price DECIMAL(20,8)"]
+  ph_created["created_at DATETIME"]
+end
+
+%% TOKEN_ORDER
+subgraph TOKEN_ORDER [TokenOrder]
+  to_pk["PK: TokenOrder_ID INT"]
+  to_token["FK: Token_ID INT"]
+  to_issuer["FK: Issuer_ID INT"]
+  to_label["FK: Label_ID INT"]
+  to_investor["FK: Investor_ID INT"]
+  to_type["order_type VARCHAR(32)"]
+  to_status["status VARCHAR(20)"]
+  to_qty["quantity DECIMAL(30,8)"]
+  to_ppu["price_per_unit DECIMAL(20,8)"]
+  to_created_by["created_by_id INT"]
+  to_notes["notes TEXT"]
+  to_created["created_at DATETIME"]
+  to_processed["processed_at DATETIME"]
+  to_paid["paid_at DATETIME"]
+  to_reserved["reserved_amount DECIMAL(30,8)"]
+  to_invest_amt["investment_amount DECIMAL(20,2)"]
+  to_invest_days["investment_term_days INT"]
+  to_pay_method["payment_method VARCHAR(16)"]
+  to_pay_ref["payment_reference VARCHAR(255)"]
+end
+
+%% DIVIDEND_SCHEDULE
+subgraph DIVIDEND_SCHEDULE [DividendSchedule]
+  ds_pk["PK: DividendSchedule_ID INT"]
+  ds_token["FK: Token_ID INT"]
+  ds_percent["percentage DECIMAL(5,2)"]
+  ds_for["scheduled_for DATETIME"]
+  ds_desc["description VARCHAR(255)"]
+  ds_status["status VARCHAR(20)"]
+  ds_created_by["created_by_id INT"]
+  ds_executed["executed_at DATETIME"]
+  ds_created["created_at DATETIME"]
+end
+
+%% DIVIDEND_PAYOUT
+subgraph DIVIDEND_PAYOUT [DividendPayout]
+  dp_pk["PK: DividendPayout_ID INT"]
+  dp_schedule["FK: DividendSchedule_ID INT"]
+  dp_investor["FK: Investor_ID INT"]
+  dp_qty["holding_quantity DECIMAL(30,8)"]
+  dp_amount["payout_amount DECIMAL(20,2)"]
+  dp_status["status VARCHAR(20)"]
+  dp_created["created_at DATETIME"]
+  dp_paid["paid_at DATETIME"]
+end
+
+%% ANALYTICS_SNAPSHOT
+subgraph ANALYTICS_SNAPSHOT [AnalyticsSnapshot]
+  as_pk["PK: AnalyticsSnapshot_ID INT"]
+  as_token["FK: Token_ID INT"]
+  as_of["as_of DATETIME"]
+  as_labels["total_labels INT"]
+  as_investors["total_investors INT"]
+  as_label_inv["label_inventory DECIMAL(30,8)"]
+  as_invest_inv["investor_inventory DECIMAL(30,8)"]
+  as_avg["average_price DECIMAL(20,8)"]
+  as_notes["notes VARCHAR(255)"]
+  as_payload["payload TEXT"]
+  as_created["created_at DATETIME"]
+end
+
+%% ANNOUNCEMENT
+subgraph ANNOUNCEMENT [Announcement]
+  an_pk["PK: Announcement_ID INT"]
+  an_issuer["FK: Issuer_ID INT"]
+  an_title["title VARCHAR(200)"]
+  an_msg["message TEXT"]
+  an_audience["audience VARCHAR(20)"]
+  an_created["created_at DATETIME"]
+end
+
+%% TOKEN_CREATION_REQUEST
+subgraph TOKEN_CREATION_REQUEST [TokenCreationRequest]
+  tcr_pk["PK: TokenCreationRequest_ID INT"]
+  tcr_issuer["FK: Issuer_ID INT"]
+  tcr_label["FK: Label_ID INT"]
+  tcr_name["token_name VARCHAR(200)"]
+  tcr_symbol["symbol VARCHAR(20)"]
+  tcr_qty["quantity DECIMAL(30,8)"]
+  tcr_price["price DECIMAL(20,8)"]
+  tcr_desc["description TEXT"]
+  tcr_status["status VARCHAR(20)"]
+  tcr_created["created_at DATETIME"]
+end
+
+%% USER_PROFILE
+subgraph USER_PROFILE [UserProfile]
+  up_pk["PK: UserProfile_ID INT"]
+  up_user["FK: User_ID INT"]
+  up_role["role VARCHAR(20)"]
+  up_issuer["FK: Issuer_ID INT"]
+  up_label["FK: Label_ID INT"]
+  up_investor["FK: Investor_ID INT"]
+end
+
+%% USER_PREFERENCE
+subgraph USER_PREFERENCE [UserPreference]
+  pref_pk["PK: UserPreference_ID INT"]
+  pref_user["FK: User_ID INT"]
+  pref_theme["theme VARCHAR(20)"]
+  pref_date["date_format VARCHAR(20)"]
+  pref_number["number_format VARCHAR(20)"]
+  pref_page["page_size INT"]
+  pref_currency["default_currency VARCHAR(10)"]
+  pref_hotkeys["hotkeys TEXT"]
+  pref_filters["saved_filters TEXT"]
+  pref_created["created_at DATETIME"]
+  pref_updated["updated_at DATETIME"]
+end
+
+%% Relations
+USERS --- USER_PROFILE
+USERS --- USER_PREFERENCE
+
+ISSUER --- TOKEN
+ISSUER --- EMISSION
+ISSUER --- DEAL_EMITTER_LABEL
+ISSUER --- TOKEN_ORDER
+ISSUER --- ANNOUNCEMENT
+ISSUER --- TOKEN_CREATION_REQUEST
+
+LABEL --- DEAL_EMITTER_LABEL
+LABEL --- DEAL_LABEL_INVESTOR
+LABEL --- LABEL_BALANCE
+LABEL --- TOKEN_ORDER
+LABEL --- TOKEN_CREATION_REQUEST
+LABEL --- HOLDING
+
+INVESTOR --- DEAL_LABEL_INVESTOR
+INVESTOR --- INVESTOR_BALANCE
+INVESTOR --- TOKEN_ORDER
+INVESTOR --- DIVIDEND_PAYOUT
+INVESTOR --- PAYOUT
+INVESTOR --- HOLDING
+
+TOKEN --- EMISSION
+TOKEN --- PRICE_HISTORY
+TOKEN --- TRANSACTION
+TOKEN --- TOKEN_ORDER
+TOKEN --- DIVIDEND_SCHEDULE
+TOKEN --- ANALYTICS_SNAPSHOT
+TOKEN --- DEAL_EMITTER_LABEL
+TOKEN --- DEAL_LABEL_INVESTOR
+TOKEN --- LABEL_BALANCE
+TOKEN --- INVESTOR_BALANCE
+TOKEN --- PAYOUT
+TOKEN --- HOLDING
+TOKEN --- TOKEN_CREATION_REQUEST
+
+DIVIDEND_SCHEDULE --- DIVIDEND_PAYOUT
+USER_PROFILE --- USERS
+USER_PREFERENCE --- USERS

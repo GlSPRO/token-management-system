@@ -1,0 +1,950 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tockens — инвестиционная платформа</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050617;
+      --card: #0d1134;
+      --panel: #13183f;
+      --text-main: #f6f7ff;
+      --text-muted: rgba(255,255,255,0.72);
+      --accent-primary: #6c63ff;
+      --accent-secondary: #f85fea;
+      --accent-tertiary: #4ce0b3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, rgba(248,95,234,.25), transparent 35%), radial-gradient(circle at 15% 20%, rgba(108,99,255,.35), transparent 40%), var(--bg);
+      font-family: 'Poppins', sans-serif;
+      color: var(--text-main);
+    }
+
+    .layout {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      padding: 32px clamp(16px, 5vw, 48px) 80px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding: 18px 28px;
+      border-radius: 30px;
+      background: rgba(9,12,37,0.85);
+      border: 1px solid rgba(255,255,255,0.05);
+      backdrop-filter: blur(12px);
+      margin-bottom: 48px;
+    }
+
+    nav .logo {
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      font-size: 15px;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 24px;
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    nav a {
+      color: var(--text-main);
+      opacity: .8;
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+
+    nav a:hover { opacity: 1; }
+
+    .nav-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 12px;
+    }
+
+    button.nav-btn,
+    .btn-ghost {
+      border-radius: 999px;
+      padding: 10px 22px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: transparent;
+      color: var(--text-main);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(108,99,255,.3), rgba(8,10,32,.8)), var(--card);
+      border-radius: 36px;
+      padding: clamp(24px, 6vw, 80px);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero h1 {
+      margin: 0 0 24px;
+      font-size: clamp(34px, 5vw, 56px);
+      letter-spacing: 0.08em;
+    }
+
+    .hero p {
+      margin-bottom: 28px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .stats-panel {
+      background: rgba(5,7,24,0.8);
+      border-radius: 24px;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stats-panel h3 {
+      margin: 0 0 14px;
+      letter-spacing: 0.2em;
+      font-size: 13px;
+      color: var(--accent-tertiary);
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, var(--accent-primary), var(--accent-secondary));
+      border: none;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(115, 84, 255, 0.45);
+      text-decoration: none;
+    }
+
+    .btn-primary span { margin-left: 12px; font-size: 18px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .info-card {
+      background: var(--panel);
+      border-radius: 24px;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,0.08);
+      min-height: 220px;
+    }
+
+    .info-card h3 {
+      margin-top: 0;
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+    }
+
+    .feature-link {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-tertiary);
+      text-decoration: none;
+    }
+
+    .floating-shapes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .shape {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(145deg, var(--accent-primary), var(--accent-tertiary));
+      clip-path: polygon(50% 0, 0 100%, 100% 100%);
+      opacity: .25;
+    }
+
+    .shape.one { top: 12%; right: 15%; }
+    .shape.two { top: 60%; right: -4%; transform: rotate(-20deg); }
+    .shape.three { bottom: 10%; left: 8%; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 4, 20, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal {
+      width: min(460px, 90vw);
+      background: linear-gradient(160deg, #1c0c36, #0c0620);
+      border-radius: 28px;
+      padding: 32px 36px;
+      color: var(--text-main);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    .modal h2 {
+      margin: 0 0 14px;
+      letter-spacing: 0.12em;
+      font-size: 20px;
+    }
+
+    .modal p {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .modal-actions {
+      display: grid;
+      gap: 12px;
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: transparent;
+      color: var(--text-main);
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+
+    .modal-step { display: none; }
+    .modal-step.active { display: block; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent-tertiary);
+    }
+
+    .form-group.select-wrapper {
+      position: relative;
+    }
+
+    .form-group.select-wrapper select {
+      appearance: none;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-group.select-wrapper::after {
+      content: '▾';
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      pointer-events: none;
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+    }
+
+    .form-group select:focus {
+      box-shadow: 0 0 0 2px rgba(108,99,255,0.35);
+    }
+
+    .form-group select {
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fdfdff;
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), 0 8px 25px rgba(0,0,0,0.25);
+    }
+
+    .form-group select option {
+      color: #f3f4ff;
+      background: #1d0a39;
+      font-weight: 500;
+    }
+
+    .label-only {
+      display: none;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    .message-box {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 13px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px;
+      word-break: break-all;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .message-box button {
+      flex-shrink: 0;
+      border: none;
+      background: rgba(255,255,255,0.12);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .reset-card {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reset-card h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .reset-hint {
+      margin: 0;
+      font-size: 14px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .reset-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .reset-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .reset-form input {
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.04);
+      color: #fff;
+    }
+    .is-hidden {
+      display: none;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.4);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      nav { flex-wrap: wrap; border-radius: 24px; }
+      .nav-actions { margin-left: 0; width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <div class="logo">TOCKENS</div>
+      <ul>
+        <li><a href="{% url 'top-labels' %}">ТОП ЛЕЙБЛОВ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="nav-btn" id="nav-login" type="button">Войти</button>
+        <button class="btn-primary" id="nav-register" type="button">Регистрация</button>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p style="letter-spacing:.4em;font-size:13px;color:rgba(255,255,255,.55);">DIGITAL ASSET PLATFORM</p>
+          <h1>Прозрачные инвестиции в токены</h1>
+          <p>
+            Эмитент формирует предложение, лейбл управляет ликвидностью, инвестор
+            следит за доходностью в реальном времени. Все операции защищены,
+            а API готов для дальнейшего фронтенда.
+          </p>
+          <button class="btn-primary" id="cta-open-modal" type="button">
+            Войти или зарегистрироваться <span>→</span>
+          </button>
+        </div>
+        <aside class="stats-panel">
+          <h3>ДАННЫЕ СИСТЕМЫ</h3>
+          <div class="stat-line"><span>Токенов под управлением</span><strong>12</strong></div>
+          <div class="stat-line"><span>Средняя доходность</span><strong>+14%</strong></div>
+          <div class="stat-line"><span>Инвесторов онлайн</span><strong>56</strong></div>
+          <div class="stat-line"><span>Объём выплат</span><strong>4.8 млн ₽</strong></div>
+        </aside>
+        <div class="floating-shapes" aria-hidden="true">
+          <div class="shape one"></div>
+          <div class="shape two"></div>
+          <div class="shape three"></div>
+        </div>
+      </section>
+
+      <section class="info-grid">
+        <article class="info-card" id="issuer">
+          <h3>ЭМИТЕНТ</h3>
+          <p>Управляйте выпуском, лимитами предложения и промышленной аналитикой. Поддерживаются Postgres‑процедуры для гарантий.</p>
+          <a class="feature-link" href="/api/dashboard/issuer/">Перейти в дашборд →</a>
+        </article>
+        <article class="info-card" id="label">
+          <h3>ЛЕЙБЛ</h3>
+          <p>Отслеживайте склад токенов, маржу и заявки инвесторов. Все сделки проводятся через REST endpoints.</p>
+          <a class="feature-link" href="/api/dashboard/label/">Перейти в дашборд →</a>
+        </article>
+        <article class="info-card" id="investor">
+          <h3>ИНВЕСТОР</h3>
+          <p>Портфель, дивиденды и история сделок доступны сразу после авторизации. Настройки темы и хоткеев сохраняются на сервере.</p>
+          <a class="feature-link" href="/api/dashboard/investor/">Перейти в дашборд →</a>
+        </article>
+        <article class="info-card">
+          <h3>ЛУЧШИЕ ЛЕЙБЛЫ</h3>
+          <p>Собрали рейтинг по популярности и прибыльности. Первые карточки получают дополнительный акцент.</p>
+          <a class="feature-link" href="{% url 'top-labels' %}">Смотреть рейтинг →</a>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  {% comment %} Модальное окно {% endcomment %}
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal">
+      <button class="modal-close" id="modal-close" aria-label="Закрыть">×</button>
+      <h2>Присоединяйтесь</h2>
+      <p>Выберите действие и заполните данные. Регистрация создаёт профиль ролей автоматически.</p>
+      <div class="modal-step modal-step-choose active" id="modal-step-choose">
+        <div class="modal-actions">
+          <button class="btn-primary" id="open-login">Авторизация (JWT)</button>
+          <button class="btn-secondary" id="open-register">Регистрация нового пользователя</button>
+        </div>
+      </div>
+
+      <div class="modal-step" id="modal-step-login">
+        <h2 style="margin-top:10px;">Авторизация</h2>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-username">Имя пользователя</label>
+            <input id="login-username" name="username" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Пароль</label>
+            <input id="login-password" type="password" name="password" required>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Войти</button>
+            <button type="button" class="btn-link" data-back>Назад</button>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" id="reset-toggle" aria-expanded="false">Восстановить доступ</button>
+          </div>
+          <div class="message-box" id="login-message" style="display:none;">
+            <span></span>
+            <button type="button" id="copy-token">Копировать</button>
+          </div>
+        </form>
+        <section class="reset-card is-hidden" id="reset-card">
+          <h3>Восстановление доступа</h3>
+          <p class="reset-hint">Введите Telegram chat ID (бот: @GraphBotGleb_bot) и при желании новый пароль.</p>
+          <form id="reset-form" class="reset-form">
+            <label>
+              Telegram chat ID
+              <input type="text" name="telegram_chat_id" placeholder="Например: 123456789" required>
+            </label>
+            <label>
+              Новый пароль (опционально)
+              <input type="text" name="new_password" minlength="8">
+            </label>
+            <button type="submit" class="btn-primary">Обновить пароль</button>
+          </form>
+          <div class="message-box" id="reset-message" style="display:none;">
+            <span></span>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-step" id="modal-step-register">
+        <h2 style="margin-top:10px;">Регистрация</h2>
+        <form id="register-form">
+          <div class="form-group">
+            <label for="register-username">Имя пользователя</label>
+            <input id="register-username" name="username" required>
+          </div>
+          <div class="form-group">
+            <label for="register-email">Email</label>
+            <input id="register-email" type="email" name="email">
+          </div>
+          <div class="form-group">
+            <label for="register-password">Пароль</label>
+            <input id="register-password" type="password" name="password" minlength="8" required>
+          </div>          <div class="form-group select-wrapper">
+            <label for="register-role">Роль</label>
+            <select id="register-role" name="role" required>
+              <option value="issuer">Эмитент</option>
+              <option value="label">Лейбл</option>
+              <option value="investor">Инвестор</option>
+            </select>
+          </div>
+          <div class="form-group label-only" id="label-name-group">
+            <label for="register-label-name">Название лейбла</label>
+            <input id="register-label-name" name="label_name" placeholder="Например, Aurora Music">
+          </div>
+          <div class="form-group label-only" id="label-token-group">
+            <label for="register-token-preview">Токен лейбла</label>
+            <input id="register-token-preview" name="token_name" placeholder="Будет сгенерирован автоматически" readonly>
+          </div>
+<div class="form-actions">
+            <button type="submit" class="btn-primary">Создать профиль</button>
+            <button type="button" class="btn-link" data-back>Назад</button>
+          </div>
+          <div class="message-box" id="register-message"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('auth-modal');
+    const openBtn = document.getElementById('cta-open-modal');
+    const closeBtn = document.getElementById('modal-close');
+    const navLogin = document.getElementById('nav-login');
+    const navRegister = document.getElementById('nav-register');
+    const navLogout = document.getElementById('nav-logout');
+
+    function openModal(step) {
+      modal.style.display = 'flex';
+      if (step === 'login') setStep(stepLogin);
+      else if (step === 'register') setStep(stepRegister);
+      else setStep(stepChoose);
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    const stepChoose = document.getElementById('modal-step-choose');
+    const stepLogin = document.getElementById('modal-step-login');
+    const stepRegister = document.getElementById('modal-step-register');
+
+    const openLoginBtn = document.getElementById('open-login');
+    const openRegisterBtn = document.getElementById('open-register');
+
+        const loginForm = document.getElementById('login-form');
+    const resetForm = document.getElementById('reset-form');
+    const registerForm = document.getElementById('register-form');
+    const registerRoleSelect = document.getElementById('register-role');
+    const labelOnlyFields = document.querySelectorAll('.label-only');
+    const labelNameInput = document.getElementById('register-label-name');
+    const tokenPreviewInput = document.getElementById('register-token-preview');
+
+    function buildTokenName(labelName) {
+      if (!labelName) { return ''; }
+      return `${labelName.trim()}_token`;
+    }
+
+    function updateTokenPreview() {
+      if (tokenPreviewInput) {
+        tokenPreviewInput.value = buildTokenName(labelNameInput ? labelNameInput.value : '');
+      }
+    }
+
+    function toggleLabelFields() {
+      const isLabel = registerRoleSelect && registerRoleSelect.value === 'label';
+      labelOnlyFields.forEach(node => {
+        node.style.display = isLabel ? 'block' : 'none';
+        node.style.flexDirection = isLabel ? 'column' : '';
+      });
+      if (isLabel) {
+        updateTokenPreview();
+      } else {
+        if (labelNameInput) { labelNameInput.value = ''; }
+        if (tokenPreviewInput) { tokenPreviewInput.value = ''; }
+      }
+    }
+
+    if (registerRoleSelect) {
+      registerRoleSelect.addEventListener('change', toggleLabelFields);
+    }
+    if (labelNameInput) {
+      labelNameInput.addEventListener('input', updateTokenPreview);
+    }
+    toggleLabelFields();
+
+function normalizeRegisterError(data) {
+      if (!data) { return 'Ошибка регистрации'; }
+      if (typeof data === 'string') { return data; }
+      if (data.detail) { return data.detail; }
+      const keys = Object.keys(data);
+      if (!keys.length) { return 'Ошибка регистрации'; }
+      const field = keys[0];
+      const val = Array.isArray(data[field]) ? data[field][0] : data[field];
+      return `${field}: ${val}`;
+    }
+
+
+    function setStep(step) {
+      [stepChoose, stepLogin, stepRegister].forEach(el => el.classList.remove('active'));
+      step.classList.add('active');
+      if (step !== stepLogin) {
+        setResetVisible(false);
+      }
+    }
+
+    openBtn.addEventListener('click', () => openModal());
+    navLogin.addEventListener('click', () => openModal('login'));
+    navRegister.addEventListener('click', () => openModal('register'));
+    if (navLogout) {
+      navLogout.addEventListener('click', logoutSession);
+    }
+    closeBtn.addEventListener('click', () => {
+      closeModal();
+      setStep(stepChoose);
+    });
+
+    openLoginBtn.addEventListener('click', () => setStep(stepLogin));
+    openRegisterBtn.addEventListener('click', () => setStep(stepRegister));
+
+    document.querySelectorAll('[data-back]').forEach(btn => {
+      btn.addEventListener('click', () => setStep(stepChoose));
+    });
+
+    const loginMessageBox = document.getElementById('login-message');
+    const loginMessageText = loginMessageBox.querySelector('span');
+    const copyTokenBtn = document.getElementById('copy-token');
+    const registerMessage = document.getElementById('register-message');
+    const resetMessageBox = document.getElementById('reset-message');
+    const resetMessageText = resetMessageBox ? resetMessageBox.querySelector('span') : null;
+    const resetCard = document.getElementById('reset-card');
+    const resetToggleBtn = document.getElementById('reset-toggle');
+
+    function setResetVisible(isVisible) {
+      if (!resetCard || !resetToggleBtn) return;
+      if (isVisible) {
+        resetCard.classList.remove('is-hidden');
+        resetToggleBtn.setAttribute('aria-expanded', 'true');
+        resetToggleBtn.textContent = 'Скрыть восстановление';
+      } else {
+        resetCard.classList.add('is-hidden');
+        resetToggleBtn.setAttribute('aria-expanded', 'false');
+        resetToggleBtn.textContent = 'Восстановить доступ';
+      }
+    }
+
+    if (resetToggleBtn) {
+      resetToggleBtn.addEventListener('click', () => {
+        const hidden = resetCard && resetCard.classList.contains('is-hidden');
+        setResetVisible(hidden);
+      });
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      loginMessageBox.style.display = 'flex';
+      loginMessageBox.style.borderColor = 'rgba(255,255,255,0.08)';
+      loginMessageText.textContent = 'Отправка...';
+      copyTokenBtn.style.display = 'none';
+      try {
+        const response = await fetch('/api/auth/token/', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            username: loginForm.username.value,
+            password: loginForm.password.value
+          })
+        });
+        const data = await response.json();
+        if (response.ok) {
+          let role = null;
+          try {
+            const profileResp = await fetch('/api/auth/me/', {
+              headers: { 'Authorization': `Bearer ${data.access}` }
+            });
+            const profile = profileResp.ok ? await profileResp.json() : {};
+            role = profile.role || null;
+          } catch (profileError) {
+            console.warn('profile fetch failed', profileError);
+          }
+
+
+          loginMessageBox.style.borderColor = '#4ce0b3';
+          if (role === 'issuer') {
+            loginMessageText.textContent = 'Вход выполнен. Перенаправляем...';
+            copyTokenBtn.style.display = 'none';
+          } else {
+            loginMessageText.textContent = data.access;
+            copyTokenBtn.style.display = 'inline-flex';
+            copyTokenBtn.onclick = () => {
+              navigator.clipboard.writeText(data.access || '');
+              copyTokenBtn.textContent = 'Скопировано';
+              setTimeout(() => copyTokenBtn.textContent = 'Копировать', 2000);
+            };
+            window.localStorage.setItem('accessToken', data.access);
+            document.cookie = `tockens_access=${data.access}; path=/; max-age=3600`;
+          }
+
+          const sessionResponse = await fetch('/api/session/login/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+              username: loginForm.username.value,
+              password: loginForm.password.value
+            }),
+            credentials: 'include'
+          });
+          try {
+            const sessionData = await sessionResponse.json();
+            if (sessionData && sessionData.role) {
+              role = sessionData.role;
+            }
+          } catch (sessionError) {
+            console.warn('session role parse failed', sessionError);
+          }
+          document.cookie = 'session_active=true; path=/; max-age=604800';
+          let target = '/';
+          const finalRole = role || 'investor';
+          if (finalRole === 'issuer') {
+            target = '/issuer/portal/';
+          } else if (finalRole === 'label') {
+            target = '/label/portal/';
+          } else if (finalRole === 'investor') {
+            target = '/investor/portal/';
+          }
+          setTimeout(() => { window.location.href = target; }, 800);
+        } else {
+          loginMessageBox.style.borderColor = '#ff7d9e';
+          loginMessageText.textContent = data.detail || 'Ошибка авторизации';
+          copyTokenBtn.style.display = 'none';
+        }
+      } catch (error) {
+        loginMessageBox.style.borderColor = '#ff7d9e';
+        loginMessageText.textContent = 'Сеть недоступна';
+        copyTokenBtn.style.display = 'none';
+      }
+    });
+
+    if (resetForm && resetMessageBox && resetMessageText) {
+      resetForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        resetMessageBox.style.display = 'flex';
+        resetMessageBox.style.borderColor = 'rgba(255,255,255,0.08)';
+        resetMessageText.textContent = 'Отправляем запрос...';
+        try {
+          const response = await fetch('/api/auth/reset_password/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+              telegram_chat_id: resetForm.telegram_chat_id.value,
+              ...(resetForm.new_password.value ? { new_password: resetForm.new_password.value } : {})
+            })
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            const detail = typeof data === 'object' && data
+              ? data.detail || Object.values(data)[0]
+              : null;
+            throw new Error(detail || 'Не удалось обновить пароль');
+          }
+          resetMessageBox.style.borderColor = '#4ce0b3';
+          resetMessageText.textContent = data.detail || 'Пароль обновлён';
+          resetForm.reset();
+        } catch (resetError) {
+          resetMessageBox.style.borderColor = '#ff7d9e';
+          resetMessageText.textContent = resetError.message || 'Ошибка сети';
+        }
+      });
+    }
+
+    registerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      registerMessage.style.display = 'block';
+      registerMessage.style.color = 'rgba(255,255,255,0.75)';
+      registerMessage.textContent = 'Пробуем зарегистрировать...';
+      try {
+        const payload = {
+          username: registerForm.username.value,
+          password: registerForm.password.value,
+          email: registerForm.email.value,
+          role: registerForm.role.value
+        };
+        if (payload.role === 'label') {
+          const labelName = (labelNameInput ? labelNameInput.value : '').trim();
+          if (!labelName) {
+            registerMessage.style.color = '#ff7d9e';
+            registerMessage.textContent = 'Введите название лейбла';
+            return;
+          }
+          payload.label_name = labelName;
+        }
+        const response = await fetch('/api/auth/register/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken'),
+          },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (response.ok) {
+          registerMessage.style.color = '#4ce0b3';
+          registerMessage.textContent = 'Профиль создан. Авторизуйтесь для входа.';
+          if (payload.role === 'label') {
+            try {
+              window.localStorage.setItem('tockens:lastLabelRegistration', String(Date.now()));
+            } catch (storageError) {
+              console.warn('label sync storage error', storageError);
+            }
+          }
+          registerForm.reset();
+          toggleLabelFields();
+        } else {
+          registerMessage.style.color = '#ff7d9e';
+          registerMessage.textContent = normalizeRegisterError(data);
+        }
+      } catch (error) {
+        registerMessage.style.color = '#ff7d9e';
+        registerMessage.textContent = 'Сбой регистрации';
+      }
+    });
+function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        closeModal();
+        setStep(stepChoose);
+      }
+    });
+
+    async function logoutSession() {
+      try {
+        await fetch('/api/session/logout/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') },
+          credentials: 'include'
+        });
+      } catch (error) {
+        console.error(error);
+      } finally {
+        window.localStorage.removeItem('accessToken');
+        document.cookie = 'tockens_access=; path=/; Max-Age=0';
+        document.cookie = 'session_active=; path=/; Max-Age=0';
+        window.location.href = '/';
+      }
+    }
+  </script>
+</body>
+</html>

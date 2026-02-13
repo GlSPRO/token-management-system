@@ -1,0 +1,43 @@
+graph TD
+classDef layer fill:#30343f,stroke:#30343f,color:#f4f7fb,font-weight:bold
+classDef box fill:#f5f7fb,stroke:#7a8bbf,color:#0f192d
+
+start["Вход эмитента\n(/login)"]:::box
+nav["Навигация\nверхнее меню"]:::box
+dashboard["Панель эмитента\n(/issuer)"]:::box
+
+start --> nav --> dashboard
+
+subgraph Tokens["Токены и эмиссии"]
+  t_list["Список токенов\n(/issuer/tokens)"]:::box
+  t_create["Запрос на выпуск\n(/issuer/tokens/new)"]:::box
+  t_approve["Одобрить/отклонить\nзапрос"]:::box
+  t_emit["Исполнить выпуск\nэмиссия"]:::box
+  t_prices["История цен\nPriceHistory"]:::box
+  dashboard --> t_list --> t_create --> t_approve --> t_emit
+  t_list --> t_prices
+end
+
+subgraph Deals["Сделки с лейблами"]
+  d_new["Создать сделку\n(/issuer/deals/new)"]:::box
+  d_list["Список сделок\n(/issuer/deals)"]:::box
+  d_bal["Остатки у лейблов\nLabelBalance"]:::box
+  dashboard --> d_list --> d_new --> d_bal
+end
+
+subgraph Finance["Выплаты и аналитика"]
+  f_div["Дивиденды инвесторам\n(/issuer/dividends)"]:::box
+  f_snap["Аналитика\n(/issuer/analytics)"]:::box
+  f_ann["Анонсы\n(/issuer/announcements)"]:::box
+  dashboard --> f_div
+  dashboard --> f_snap
+  dashboard --> f_ann
+end
+
+subgraph Profile["Профиль"]
+  p_view["Профиль / контакты\n(/profile)"]:::box
+  p_security["Смена пароля\n(/profile/security)"]:::box
+  dashboard --> p_view --> p_security
+end
+
+class Tokens,Deals,Finance,Profile layer

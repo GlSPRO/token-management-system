@@ -1,0 +1,54 @@
+graph TD
+classDef layer fill:#30343f,stroke:#30343f,color:#f4f7fb,font-weight:bold
+classDef box fill:#f5f7fb,stroke:#7a8bbf,color:#0f192d
+
+start["Вход инвестора\n(/login)"]:::box
+nav["Навигация\nверхнее меню"]:::box
+dashboard["Личный кабинет инвестора\n(/investor)"]:::box
+
+start --> nav --> dashboard
+
+subgraph Catalog["Каталог токенов"]
+  c_list["Каталог\n(/catalog)"]:::box
+  c_filters["Поиск и фильтры"]:::box
+  c_token["Страница токена\n(/catalog/<id>)"]:::box
+  c_history["История цен\nPriceHistory"]:::box
+  dashboard --> c_list --> c_filters --> c_token --> c_history
+end
+
+subgraph Purchase["Покупка"]
+  p_select["Выбор количества"]:::box
+  p_order["Создание заявки\nTokenOrder"]:::box
+  p_pay["Оплата / подтверждение"]:::box
+  c_token --> p_select --> p_order --> p_pay
+end
+
+subgraph Portfolio["Портфель"]
+  hold_view["Портфель / балансы\nHolding / InvestorBalance"]:::box
+  hold_value["Текущая стоимость"]:::box
+  hold_tx["История сделок\nTransaction"]:::box
+  dashboard --> hold_view --> hold_value
+  hold_view --> hold_tx
+end
+
+subgraph Dividends["Дивиденды"]
+  d_plan["Запланированные выплаты\nDividendSchedule"]:::box
+  d_payout["Полученные выплаты\nDividendPayout"]:::box
+  hold_view --> d_plan --> d_payout
+end
+
+subgraph Cash["Деньги"]
+  cash_withdraw["Вывод средств\n(/investor/withdraw)"]:::box
+  cash_add["Пополнение"]:::box
+  hold_view --> cash_withdraw
+  hold_view --> cash_add
+end
+
+subgraph Comms["Коммуникации"]
+  news["Анонсы эмитентов\n(/news)"]:::box
+  support["Поддержка"]:::box
+  dashboard --> news
+  dashboard --> support
+end
+
+class Catalog,Purchase,Portfolio,Dividends,Cash,Comms layer

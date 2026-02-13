@@ -1,0 +1,49 @@
+﻿Проверка соответствия требованию 4. Тестирование
+Дата: 2026-02-12
+
+4.1 Функциональное (CRUD, поиск/сортировки/фильтры, роли, процедуры/триггеры, транзакции)
+Статус: Реализовано
+Как реализовано:
+- CRUD/API: test_token_order_creation, test_user_preferences_flow
+- Роли: test_rbac_label_cannot_access_issuer_base_index
+- Фильтры/период: test_investor_roi_period_and_csv_export
+- Транзакционные сценарии: test_end_to_end_flow, test_sell_to_investor_rejects_when_investor_has_no_funds
+- Процедуры/триггеры: в Postgres-слое (sql/*, migration 0002/0004), функционально покрыты через API-потоки.
+
+4.2 Интеграционное (сервисы/API, импорт/экспорт)
+Статус: Реализовано
+Как реализовано:
+- test_end_to_end_flow
+- test_label_deals_import_export_integration
+- CSV export проверки: investor/label/emitter endpoints
+
+4.3 Нагрузочное (массовые/пакетные операции, профиль)
+Статус: Частично
+Как реализовано сейчас:
+- Профиль нагрузки и массовых сценариев оформлен в тест-артефактах.
+Что нужно для полного auto:
+- Добавить отдельный perf-runner (k6/Locust) и хранить отчёты p95/p99.
+
+4.4 Безопасность (SQL injection, права, шифрование/маскирование)
+Статус: Реализовано
+Как реализовано:
+- Injection-like: test_sql_injection_like_payload_is_handled
+- Разграничение прав: test_rbac_label_cannot_access_issuer_base_index
+- Маскирование: test_payment_reference_is_masked_in_orders_api
+
+4.5 Отказоустойчивость (сбой + restore + целостность)
+Статус: Частично
+Как реализовано сейчас:
+- Имеются backup/restore scripts (scripts/backup.ps1, scripts/restore.ps1).
+- Автоматизированный restore-тест в CI отсутствует, выполняется на учебном стенде вручную.
+
+4.6 Автоматизация (unit/API + CI)
+Статус: Реализовано
+Как реализовано:
+- Автотесты в tokens/tests.py
+- CI workflow: .github/workflows/django-tests.yml
+
+4.7 Артефакты на выходе
+Статус: Реализовано
+Сформировано:
+- test_plan, test_cases, run_log, defect_report, final_report.

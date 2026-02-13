@@ -1,0 +1,57 @@
+graph TD
+classDef layer fill:#30343f,stroke:#30343f,color:#f4f7fb,font-weight:bold
+classDef box fill:#f5f7fb,stroke:#7a8bbf,color:#0f192d
+
+start["Функциональная схема — Эмитент"]:::layer
+
+subgraph Auth["Авторизация"]
+  a_screen["Экран входа"]:::box
+  a_login["Вход"]:::box
+  a_reset["Сброс пароля"]:::box
+  a_ok["Успешный вход"]:::box
+  a_fail["Ошибка входа"]:::box
+  a_screen --> a_login --> a_ok
+  a_login --> a_fail
+  a_screen --> a_reset
+end
+
+subgraph Profile["Профиль эмитента"]
+  p_contact["Профиль / контакты"]:::box
+  p_role["Роль подтверждена"]:::box
+  p_settings["Настройки уведомлений"]:::box
+  a_ok --> p_contact --> p_role --> p_settings
+end
+
+subgraph Tokens["Токены и выпуск"]
+  t_list["Список токенов\nбазовая цена, max_supply"]:::box
+  t_request["Запрос на выпуск\nTokenCreationRequest"]:::box
+  t_approve["Одобрить / отклонить\nвыпуск"]:::box
+  t_issue["Выпуск / эмиссия\nEmission + mint"]:::box
+  t_history["История цен\nPriceHistory"]:::box
+  p_settings --> t_list --> t_request --> t_approve --> t_issue
+  t_list --> t_history
+end
+
+subgraph Deals["Сделки с лейблами"]
+  d_offer["Продажа лейблу\nDealEmitterLabel / TokenOrder"]:::box
+  d_bal["Остатки лейблов\nLabelBalance"]:::box
+  t_issue --> d_offer --> d_bal
+end
+
+subgraph Finance["Отчёты и выплаты"]
+  f_analytics["Аналитика\nAnalyticsSnapshot"]:::box
+  f_payouts["Дивиденды инвесторам\nDividendSchedule/Payout"]:::box
+  t_list --> f_analytics
+  t_list --> f_payouts
+end
+
+subgraph Comms["Коммуникации"]
+  c_news["Анонсы для лейблов/инвесторов\nAnnouncement"]:::box
+  p_settings --> c_news
+end
+
+start --> Auth --> Profile --> Tokens --> Deals
+Tokens --> Finance
+Profile --> Comms
+
+class Auth,Profile,Tokens,Deals,Finance,Comms layer

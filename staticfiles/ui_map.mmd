@@ -1,0 +1,83 @@
+graph TD
+classDef layer fill:#30343f,stroke:#30343f,color:#f4f7fb,font-weight:bold
+classDef box fill:#f5f7fb,stroke:#7a8bbf,color:#0f192d
+
+home["Главная / лендинг\n(/)"]:::box
+login["Вход\n(/login)"]:::box
+register["Регистрация\n(/register)"]:::box
+reset["Восстановление пароля\n(/reset)"]:::box
+
+catalog["Каталог токенов\n(/catalog)"]:::box
+catalog_search["Поиск и фильтры\nв каталоге"]:::box
+token_page["Страница токена\n(/catalog/<id>)"]:::box
+price_history["История цен\nиз токена"]:::box
+
+favorites["Избранное\n(/favorites)"]:::box
+
+profile["Личный кабинет\n(/profile)"]:::box
+profile_settings["Профиль и тема\nUserPreference"]:::box
+profile_tokens["Мои токены (issuer/label)\nили портфель (investor)"]:::box
+profile_security["Смена пароля\n(/profile/security)"]:::box
+
+cart["Корзина / заявки\n(/orders/cart)"]:::box
+checkout["Оплата / подтверждение\n(/orders/checkout)"]:::box
+order_done["Статус заявки после оплаты\n(/orders/status)"]:::box
+
+orders_history["История заявок\n(/orders/history)"]:::box
+order_detail["Детали заявки\n(/orders/<id>)"]:::box
+orders_search["Поиск заявок\n(/orders/search)"]:::box
+
+issuer_zone["Зона эмитента\n(/issuer)"]:::box
+issuer_tokens["Токены и эмиссии\n(/issuer/tokens)"]:::box
+issuer_deals["Сделки с лейблами\n(/issuer/deals)"]:::box
+issuer_ann["Анонсы\n(/issuer/announcements)"]:::box
+
+label_zone["Зона лейбла\n(/label)"]:::box
+label_token["Токен лейбла\n(/label/token)"]:::box
+label_sell["Продажа инвесторам\n(/label/sell)"]:::box
+label_bal["Баланс и остатки\n(/label/balance)"]:::box
+
+invest_zone["Зона инвестора\n(/investor)"]:::box
+invest_portfolio["Портфель\n(/investor/portfolio)"]:::box
+invest_div["Дивиденды\n(/investor/dividends)"]:::box
+invest_withdraw["Вывод средств\n(/investor/withdraw)"]:::box
+
+news["Анонсы / новости\n(/news)"]:::box
+
+home --> catalog
+home --> login
+home --> register
+home --> news
+login --> catalog
+register --> catalog
+reset --> login
+
+catalog --> catalog_search --> token_page
+token_page --> price_history
+catalog --> favorites
+
+favorites --> cart
+token_page --> cart
+cart --> checkout --> order_done
+
+profile --> profile_settings
+profile --> profile_tokens
+profile --> profile_security
+
+profile_tokens --> issuer_zone
+issuer_zone --> issuer_tokens --> issuer_deals
+issuer_zone --> issuer_ann
+
+profile_tokens --> label_zone
+label_zone --> label_token --> label_sell --> label_bal
+
+profile_tokens --> invest_zone
+invest_zone --> invest_portfolio --> invest_div
+invest_portfolio --> cart
+invest_zone --> invest_withdraw
+
+order_done --> orders_history
+orders_history --> order_detail
+order_detail --> orders_search
+
+class Auth layer

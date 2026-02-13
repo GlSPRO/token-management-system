@@ -1,0 +1,91 @@
+﻿№	Модуль	Описание	Количество строк кода	Размер (Кбайтах)
+1	2	3	4	5
+1	config\__init__.py	Инициализация пакета config.	0	0
+2	config\settings.py	Конфигурация Django-проекта (БД, приложения, middleware, env).	116	4.83
+3	config\urls.py	Корневые маршруты проекта и подключение API/админки.	18	0.65
+4	config\wsgi.py	Точка входа WSGI-сервера.	4	0.17
+5	docs\openapi.yaml	OpenAPI-спецификация REST API.	198	5.18
+6	manage.py	CLI-утилита Django (запуск, миграции, тесты).	12	0.46
+7	rewrite_dashboard.py	Python-модуль проекта.	5	0.15
+8	scripts\backup.ps1	PowerShell-скрипт обслуживания (backup/restore/run).	9	0.39
+9	scripts\generate_architecture.py	Сервисный Python-скрипт генерации/подготовки данных/артефактов.	153	6.67
+10	scripts\generate_brandbook.py	Сервисный Python-скрипт генерации/подготовки данных/артефактов.	200	7.65
+11	scripts\restore.ps1	PowerShell-скрипт обслуживания (backup/restore/run).	11	0.47
+12	scripts\run_local.ps1	PowerShell-скрипт обслуживания (backup/restore/run).	68	2.49
+13	scripts\seed_demo.py	Сервисный Python-скрипт генерации/подготовки данных/артефактов.	40	1.96
+14	sql\audit_function_and_triggers.sql	SQL-скрипты триггеров/процедур и бизнес-операций БД.	48	2.4
+15	sql\business_operations.sql	SQL-скрипты триггеров/процедур и бизнес-операций БД.	145	5.69
+16	staticfiles\functional_investor.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	60	2.56
+17	staticfiles\functional_issuer.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	48	2.03
+18	staticfiles\functional_label.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	46	2.04
+19	staticfiles\functional_roles.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	74	3.38
+20	staticfiles\index.html	Статический HTML-файл публикации.	129	7.63
+21	staticfiles\physical_model.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	285	7.36
+22	staticfiles\physical_tables.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	274	8.08
+23	staticfiles\structure.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	60	2.19
+24	staticfiles\tokens_class_diagram.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	241	5.78
+25	staticfiles\ui_investor.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	45	1.9
+26	staticfiles\ui_issuer.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	36	1.63
+27	staticfiles\ui_label.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	39	1.62
+28	staticfiles\ui_map.mmd	Mermaid-диаграмма архитектуры/моделей/интерфейсов.	64	2.96
+29	templates\admin\audit_log.html	HTML-шаблон расширения Django Admin.	68	3.18
+30	templates\admin\backup_restore.html	HTML-шаблон расширения Django Admin.	28	0.96
+31	templates\admin\base_site.html	HTML-шаблон расширения Django Admin.	21	0.68
+32	tmp.py	Python-модуль проекта.	15	1.51
+33	tokens\__init__.py	Python-модуль проекта.	0	0
+34	tokens\admin.py	Регистрация моделей и кастомные страницы в Django Admin.	233	8.82
+35	tokens\apps.py	Конфигурация приложения tokens.	6	0.21
+36	tokens\audit_context.py	Контекст аудита и передача user/request в слой БД.	9	0.32
+37	tokens\exceptions.py	Кастомные исключения доменной логики.	18	0.67
+38	tokens\management\commands\run_dividend_schedule.py	Management-команда Django для сервисных операций/seed.	14	0.91
+39	tokens\management\commands\seed_demo.py	Management-команда Django для сервисных операций/seed.	32	2
+40	tokens\management\commands\simulate_index_data.py	Management-команда Django для сервисных операций/seed.	117	6.1
+41	tokens\middleware.py	Middleware для аудита/контекста запросов.	17	0.81
+42	tokens\migrations\__init__.py	Инициализация пакета миграций.	0	0
+43	tokens\migrations\0001_initial.py	Миграция схемы базы данных Django.	94	5.5
+44	tokens\migrations\0002_audit.py	Миграция схемы базы данных Django.	50	2.08
+45	tokens\migrations\0003_dividendschedule_userpreference_analyticssnapshot_and_more.py	Миграция схемы базы данных Django.	100	7.51
+46	tokens\migrations\0003_market_models.py	Миграция схемы базы данных Django.	89	5.48
+47	tokens\migrations\0004_business_sql.py	Миграция схемы базы данных Django.	30	1.2
+48	tokens\migrations\0005_label_avatar_url_label_popularity_score_and_more.py	Миграция схемы базы данных Django.	24	0.83
+49	tokens\migrations\0006_token_created_at_token_description_token_is_active_and_more.py	Миграция схемы базы данных Django.	36	1.54
+50	tokens\migrations\0007_tokencreationrequest.py	Миграция схемы базы данных Django.	24	1.48
+51	tokens\migrations\0008_label_sales_limit.py	Миграция схемы базы данных Django.	14	0.47
+52	tokens\migrations\0009_merge_0003_market_models_0008_label_sales_limit.py	Миграция схемы базы данных Django.	9	0.27
+53	tokens\migrations\0010_label_created_at_label_updated_at_and_more.py	Миграция схемы базы данных Django.	35	1.28
+54	tokens\migrations\0011_tokenorder_paid_at_tokenorder_payment_method_and_more.py	Миграция схемы базы данных Django.	28	1.19
+55	tokens\migrations\0012_label_primary_token.py	Миграция схемы базы данных Django.	14	0.65
+56	tokens\migrations\0013_single_issuer.py	Миграция схемы базы данных Django.	31	1.53
+57	tokens\migrations\0014_label_token_display_name.py	Миграция схемы базы данных Django.	13	0.49
+58	tokens\migrations\0015_sqlite_audit_table.py	Миграция схемы базы данных Django.	32	0.99
+59	tokens\migrations\0016_userpreference_time_format.py	Миграция схемы базы данных Django.	16	0.48
+60	tokens\migrations\0017_userpreference_telegram_chat_id.py	Миграция схемы базы данных Django.	13	0.44
+61	tokens\models.py	ORM-модели предметной области (токены, сделки, профили, аналитика).	475	25.31
+62	tokens\permissions.py	Права доступа DRF и проверки ролей.	13	0.82
+63	tokens\serializers.py	DRF-сериализаторы, валидация входных/выходных данных API.	560	25.25
+64	tokens\signals.py	Сигналы Django для автосоздания и синхронизации данных.	68	3.06
+65	tokens\static\common\theme_preferences.js	Клиентская логика интерфейса на JavaScript.	211	6.92
+66	tokens\static\emitter\charts.js	Клиентская логика интерфейса на JavaScript.	87	2.59
+67	tokens\static\emitter\dashboard.js	Клиентская логика интерфейса на JavaScript.	272	10.96
+68	tokens\static\investor\dashboard.js	Клиентская логика интерфейса на JavaScript.	507	20.95
+69	tokens\static\label\charts.js	Клиентская логика интерфейса на JavaScript.	74	2.67
+70	tokens\static\label\dashboard.js	Клиентская логика интерфейса на JavaScript.	493	20.83
+71	tokens\static\label\deals.js	Клиентская логика интерфейса на JavaScript.	60	2.5
+72	tokens\static\label\history.js	Клиентская логика интерфейса на JavaScript.	32	1.15
+73	tokens\static\label\news.js	Клиентская логика интерфейса на JavaScript.	35	1.27
+74	tokens\static\label\requests.js	Клиентская логика интерфейса на JavaScript.	352	15.38
+75	tokens\static\label\settings.js	Клиентская логика интерфейса на JavaScript.	19	0.85
+76	tokens\templates\emitter\dashboard.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	645	37.25
+77	tokens\templates\investor\dashboard.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	442	16.32
+78	tokens\templates\label\dashboard.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	598	23.08
+79	tokens\templates\label\modals\buy.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	26	0.84
+80	tokens\templates\label\modals\details.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	9	0.31
+81	tokens\templates\label\modals\request_accept.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	33	1.43
+82	tokens\templates\tokens\issuer_dashboard.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	518	30.24
+83	tokens\templates\tokens\landing.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	862	32.33
+84	tokens\templates\tokens\swagger_docs.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	27	0.73
+85	tokens\templates\tokens\top_labels.html	HTML-шаблон интерфейса (лендинг/порталы/модальные окна).	170	4.71
+86	tokens\tests.py	Автотесты интеграции, безопасности, RBAC и API.	284	14.39
+87	tokens\urls.py	Маршруты приложения tokens и API-эндпоинты.	91	6.57
+88	tokens\utils.py	Вспомогательные функции (в т.ч. Telegram-уведомления).	31	0.97
+89	tokens\views.py	Web/API-представления, бизнес-операции, порталы ролей.	1717	84.41

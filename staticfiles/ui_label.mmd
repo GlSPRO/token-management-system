@@ -1,0 +1,47 @@
+graph TD
+classDef layer fill:#30343f,stroke:#30343f,color:#f4f7fb,font-weight:bold
+classDef box fill:#f5f7fb,stroke:#7a8bbf,color:#0f192d
+
+start["Вход лейбла\n(/login)"]:::box
+nav["Навигация\nверхнее меню"]:::box
+dashboard["Панель лейбла\n(/label)"]:::box
+
+start --> nav --> dashboard
+
+subgraph Token["Токен лейбла"]
+  t_view["Карточка токена\n(/label/token)"]:::box
+  t_buy["Покупка у эмитента\nDealEmitterLabel"]:::box
+  t_price["Цена / лимиты продаж"]:::box
+  dashboard --> t_view --> t_buy
+  t_view --> t_price
+end
+
+subgraph Sales["Продажи инвесторам"]
+  s_new["Создать оффер\n(/label/sell/new)"]:::box
+  s_list["Список продаж\n(/label/sell)"]:::box
+  s_balance["Остатки и балансы\nLabelBalance/Holding"]:::box
+  s_tx["История транзакций\nTransaction"]:::box
+  dashboard --> s_list --> s_new --> s_balance --> s_tx
+end
+
+subgraph Cash["Финансы"]
+  c_income["Выплаты полученные\nPayout"]:::box
+  c_analytics["Отчёты по продажам"]:::box
+  dashboard --> c_income
+  dashboard --> c_analytics
+end
+
+subgraph Comms["Коммуникации"]
+  news["Анонсы эмитентов\n(/news)"]:::box
+  support["Контакты эмитента"]:::box
+  dashboard --> news
+  dashboard --> support
+end
+
+subgraph Profile["Профиль"]
+  p_view["Профиль лейбла\n(/profile)"]:::box
+  p_security["Смена пароля\n(/profile/security)"]:::box
+  dashboard --> p_view --> p_security
+end
+
+class Token,Sales,Cash,Comms,Profile layer
